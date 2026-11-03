@@ -1,6 +1,6 @@
-# ADR 0003: Investigation Lifecycle State Machine, Budgeting, and Task Idempotency
+# ADR 0003: Investigation Lifecycle State Machine, Budgeting, and Canonical Task Deduplication
 
-**Status:** Accepted  
+**Status:** Accepted (Amended)  
 **Date:** 2026-11-03  
 **Deciders:** Lead Engineer  
 **Consulted:** CRYPT Product Definition v1.0.1  
@@ -9,6 +9,8 @@
 
 ## Context
 Autonomous research across complex music graphs can quickly lead to exponential task explosion, infinite recursion (cycles between collaborators and compilations), wasted compute, and untraceable runner failures. An investigation must be strictly bounded, observable, pauseable, and resilient to failure in any individual source adapter.
+
+Furthermore, naive string concatenation for task deduplication keys can lead to collisions or subtle key mismatches (e.g., whitespace variations, non-canonical key order in parameters, or unnormalized Unicode).
 
 ## Decision
 
@@ -30,9 +32,29 @@ $$\begin{aligned}
 \text{awaiting\_approval} &\rightarrow \text{running} \mid \text{cancelled}
 \end{aligned}$$
 
-### 2. Task Deduplication and Idempotency
-Sub-tasks within an excavation are uniquely identified by a canonical deterministic key:
-$$\text{dedupKey} = \text{SHA256}(\text{engineName} + ":" + \text{targetEntityType} + ":" + \text{targetEntityId} + ":" + \text{depth})$$
+### 2. Canonical JSON Serialization for Task Deduplication Keys
+Sub-tasks within an excavation are uniquely identified by a canonical deterministic SHA-256 hash. To eliminate formatting ambiguity, whitespace drift, or parameter reordering, the task payload is serialized according to RFC 8785 (JSON Canonicalization Scheme) with sorted object keys and NFC-normalized strings:
+
+```typescript
+export function generateTaskDedupKey(task: {
+  depth: number;
+  engineName: string;
+  targetEntityId: string;
+  targetEntityType: string;
+  parameters?: Record<string, unknown>;
+}): string {
+  const canonicalObject = {
+    depth: task.depth,
+    engineName: task.engineName.trim().normalize("NFC"),
+    parameters: task.parameters ? sortKeysRecursively(task.parameters) : {},
+    targetEntityId: task.targetEntityId.trim().normalize("NFC"),
+    targetEntityType: task.targetEntityType.trim().normalize("NFC"),
+  };
+  const canonicalJson = JSON.stringify(canonicalObject, Object.keys(canonicalObject).sort());
+  return createHash("sha256").update(canonicalJson, "utf8").digest("hex");
+}
+```
+
 Before dispatching a task:
 1. The orchestrator checks if `dedupKey` has already been recorded in `InvestigationTask`.
 2. If recorded as `completed` or `running`, the dispatch is suppressed as duplicate.
@@ -55,10 +77,11 @@ Failures in source adapters (e.g. mock returning `rate_limited`, `temporarily_un
 ## Consequences
 
 ### Positive
+- Fully reproducible, collision-free task deduplication keys regardless of runtime object key ordering.
 - Predictable execution cost and zero risk of runaway processes.
 - Users have full interactive control: pause, inspect partial graph findings, approve new branches, or abort cleanly.
 - Resilient to upstream flakiness or adapter exceptions.
 
 ### Negative / Trade-offs
+- Slight CPU overhead for recursive key sorting and SHA-256 computation (negligible for investigation task volumes).
 - Requires persistent task state tracking in PostgreSQL (`InvestigationTask` records).
-- Dedup keys must be carefully formulated to avoid suppressing valid re-evaluations under different parameters.

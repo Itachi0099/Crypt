@@ -31,6 +31,14 @@ enum ReviewerType {
   user
 }
 
+enum ReviewAction {
+  created
+  confirmed
+  rejected
+  confidence_updated
+  revoked
+}
+
 enum AvailabilityState {
   not_found
   not_indexed
@@ -67,8 +75,8 @@ model Artist {
   dataOrigin      DataOrigin         @default(demo)
   rawName         String
   nfcName         String
-  caseFoldedKey   String
-  skeletonKey     String
+  caseFoldedKey   String             // NFKC + case-folded (indexed, NOT unique)
+  skeletonKey     String             // UTR #39 + symbol fallback (indexed, NOT unique)
   bio             String?
   country         String?
   foundedYear     Int?
@@ -80,6 +88,8 @@ model Artist {
   releases         Release[]
   findings         Finding[]
   vaultItems       VaultItem[]
+  fromRelationships Relationship[]   @relation("FromArtist")
+  toRelationships   Relationship[]   @relation("ToArtist")
 
   @@index([nfcName])
   @@index([caseFoldedKey])
@@ -93,8 +103,8 @@ model Alias {
   dataOrigin      DataOrigin  @default(demo)
   rawName         String
   nfcName         String
-  caseFoldedKey   String
-  skeletonKey     String
+  caseFoldedKey   String      // NFKC + case-folded (indexed, NOT unique)
+  skeletonKey     String      // UTR #39 + symbol fallback (indexed, NOT unique)
   contextNote     String?
   createdAt       DateTime    @default(now())
   updatedAt       DateTime    @updatedAt
@@ -104,6 +114,7 @@ model Alias {
   @@index([artistId])
   @@index([caseFoldedKey])
   @@index([skeletonKey])
+  @@index([dataOrigin])
 }
 
 model Label {
@@ -111,14 +122,16 @@ model Label {
   dataOrigin      DataOrigin  @default(demo)
   rawName         String
   nfcName         String
-  caseFoldedKey   String
+  caseFoldedKey   String      // NFKC + case-folded (indexed, NOT unique)
   country         String?
   websiteUrl      String?
-  status          String?     // e.g. "active", "defunct", "dormant"
+  status          String?     // "active", "defunct", "dormant"
   createdAt       DateTime    @default(now())
   updatedAt       DateTime    @updatedAt
 
   releases        Release[]
+  fromRelationships Relationship[] @relation("FromLabel")
+  toRelationships   Relationship[] @relation("ToLabel")
 
   @@index([caseFoldedKey])
   @@index([dataOrigin])
@@ -144,6 +157,8 @@ model Release {
   availability    AvailabilitySnapshot[]
   findings        Finding[]
   vaultItems      VaultItem[]
+  fromRelationships Relationship[]       @relation("FromRelease")
+  toRelationships   Relationship[]       @relation("ToRelease")
 
   @@index([artistId])
   @@index([labelId])
@@ -165,6 +180,7 @@ model Track {
   release         Release     @relation(fields: [releaseId], references: [id], onDelete: Cascade)
 
   @@index([releaseId])
+  @@index([dataOrigin])
 }
 
 model PlatformProfile {
@@ -185,6 +201,7 @@ model PlatformProfile {
   @@unique([platform, platformId])
   @@index([artistId])
   @@index([platform])
+  @@index([dataOrigin])
 }
 
 model Source {
@@ -208,7 +225,7 @@ model Evidence {
   evidenceType         EvidenceType
   sourceUri            String
   rawSnippet           String?
-  confidence           Int                    // 0-100
+  confidence           Int                    // 0-100 (CHECK constraint in SQL)
   observedAt           DateTime               @default(now())
   retrievedAt          DateTime               @default(now())
 
@@ -217,31 +234,66 @@ model Evidence {
 
   @@index([sourceId])
   @@index([evidenceType])
+  @@index([dataOrigin])
 }
 
 model Relationship {
   id               String                 @id @default(uuid())
   dataOrigin       DataOrigin             @default(demo)
-  fromEntityType   String                 // "Artist", "Release", "Label"
-  fromEntityId     String
-  toEntityType     String                 // "Artist", "Release", "Label"
-  toEntityId       String
+  
+  // Typed FK endpoints (mutually exclusive via SQL CHECK constraint)
+  fromArtistId     String?
+  fromReleaseId    String?
+  fromLabelId      String?
+  toArtistId       String?
+  toReleaseId      String?
+  toLabelId        String?
+  
   relationshipType String                 // "ALIAS_OF", "RELEASED_ON", "COLLABORATED_WITH", "MEMBER_OF"
   assertionStatus  AssertionStatus
-  confidence       Int                    // 0-100
-  reviewer         ReviewerType           @default(system)
+  confidence       Int                    // 0-100 (CHECK constraint in SQL)
   isReversible     Boolean                @default(true)
   isRevoked        Boolean                @default(false)
   createdAt        DateTime               @default(now())
   updatedAt        DateTime               @updatedAt
 
+  fromArtist       Artist?                @relation("FromArtist", fields: [fromArtistId], references: [id], onDelete: Cascade)
+  fromRelease      Release?               @relation("FromRelease", fields: [fromReleaseId], references: [id], onDelete: Cascade)
+  fromLabel        Label?                 @relation("FromLabel", fields: [fromLabelId], references: [id], onDelete: Cascade)
+  toArtist         Artist?                @relation("ToArtist", fields: [toArtistId], references: [id], onDelete: Cascade)
+  toRelease        Release?               @relation("ToRelease", fields: [toReleaseId], references: [id], onDelete: Cascade)
+  toLabel          Label?                 @relation("ToLabel", fields: [toLabelId], references: [id], onDelete: Cascade)
+
   relationshipEvidence RelationshipEvidence[]
+  reviews              RelationshipReview[]
   findings             Finding[]
 
-  @@index([fromEntityType, fromEntityId])
-  @@index([toEntityType, toEntityId])
+  @@index([fromArtistId])
+  @@index([toArtistId])
+  @@index([fromReleaseId])
+  @@index([toReleaseId])
+  @@index([fromLabelId])
+  @@index([toLabelId])
   @@index([relationshipType])
   @@index([assertionStatus])
+  @@index([dataOrigin])
+}
+
+model RelationshipReview {
+  id             String       @id @default(uuid())
+  relationshipId String
+  dataOrigin     DataOrigin   @default(demo)
+  reviewerType   ReviewerType // system | user
+  userId         String?
+  action         ReviewAction // created | confirmed | rejected | confidence_updated | revoked
+  confidence     Int          // 0-100 (CHECK constraint in SQL)
+  note           String?
+  createdAt      DateTime     @default(now())
+
+  relationship   Relationship @relation(fields: [relationshipId], references: [id], onDelete: Cascade)
+
+  @@index([relationshipId])
+  @@index([dataOrigin])
 }
 
 model RelationshipEvidence {
@@ -256,6 +308,7 @@ model RelationshipEvidence {
   @@id([relationshipId, evidenceId])
   @@index([relationshipId])
   @@index([evidenceId])
+  @@index([dataOrigin])
 }
 
 model Investigation {
@@ -288,7 +341,7 @@ model InvestigationTask {
   id               String                 @id @default(uuid())
   investigationId  String
   dataOrigin       DataOrigin             @default(demo)
-  dedupKey         String                 // SHA256(engineName:entityType:entityId:depth)
+  dedupKey         String                 // SHA256(canonicalJSON(task))
   engineName       String
   targetEntityType String
   targetEntityId   String
@@ -304,6 +357,7 @@ model InvestigationTask {
 
   @@unique([investigationId, dedupKey])
   @@index([investigationId, state])
+  @@index([dataOrigin])
 }
 
 model Finding {
@@ -332,6 +386,7 @@ model Finding {
 
   @@index([investigationId])
   @@index([discoveryScore])
+  @@index([dataOrigin])
 }
 
 model AvailabilitySnapshot {
@@ -347,6 +402,7 @@ model AvailabilitySnapshot {
 
   @@index([releaseId])
   @@index([state])
+  @@index([dataOrigin])
 }
 
 model VaultCollection {
@@ -378,4 +434,5 @@ model VaultItem {
   release      Release?               @relation(fields: [releaseId], references: [id], onDelete: SetNull)
 
   @@index([collectionId])
+  @@index([dataOrigin])
 }
