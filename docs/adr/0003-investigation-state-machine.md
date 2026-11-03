@@ -3,11 +3,12 @@
 **Status:** Accepted (Amended)  
 **Date:** 2026-11-03  
 **Deciders:** Lead Engineer  
-**Consulted:** CRYPT Product Definition v1.0.1  
+**Consulted:** CRYPT Product Definition v1.0.1
 
 ---
 
 ## Context
+
 Autonomous research across complex music graphs can quickly lead to exponential task explosion, infinite recursion (cycles between collaborators and compilations), wasted compute, and untraceable runner failures. An investigation must be strictly bounded, observable, pauseable, and resilient to failure in any individual source adapter.
 
 Furthermore, naive string concatenation for task deduplication keys can lead to collisions or subtle key mismatches (e.g., whitespace variations, non-canonical key order in parameters, or unnormalized Unicode).
@@ -15,7 +16,9 @@ Furthermore, naive string concatenation for task deduplication keys can lead to 
 ## Decision
 
 ### 1. State Machine Definition
+
 Investigations follow an explicit deterministic finite state machine:
+
 - `queued`: Session created and initial seed tasks generated.
 - `running`: Actively executing tasks in the task runner.
 - `paused`: Execution suspended by user request or execution pause breakpoint. Pending tasks remain in queue; in-flight tasks finish cleanly.
@@ -25,7 +28,8 @@ Investigations follow an explicit deterministic finite state machine:
 - `cancelled`: Session aborted by user command; queued tasks are discarded.
 
 Valid transitions:
-$$\begin{aligned}
+
+$$ \begin{aligned}
 \text{queued} &\rightarrow \text{running} \\
 \text{running} &\rightarrow \text{paused} \mid \text{awaiting\_approval} \mid \text{completed} \mid \text{failed} \mid \text{cancelled} \\
 \text{paused} &\rightarrow \text{running} \mid \text{cancelled} \\
@@ -85,3 +89,4 @@ Failures in source adapters (e.g. mock returning `rate_limited`, `temporarily_un
 ### Negative / Trade-offs
 - Slight CPU overhead for recursive key sorting and SHA-256 computation (negligible for investigation task volumes).
 - Requires persistent task state tracking in PostgreSQL (`InvestigationTask` records).
+$$

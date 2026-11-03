@@ -2,38 +2,39 @@
 
 **Version:** 1.0.1  
 **Status:** Approved with Amendments (Phase 0)  
-**ORM Target:** Prisma 5+ with PostgreSQL 16  
+**ORM Target:** Prisma 5+ with PostgreSQL 16
 
 ---
 
 ## 1. Domain Entities & Core Responsibilities
 
-| Entity | Primary Responsibility | Data Origin Enforced |
-|---|---|---|
-| **Artist** | Canonical artist identity record; preserves `rawName`, `nfcName` (display), `caseFoldedKey` (NFKC + case folding, non-unique), and `skeletonKey` (UTR #39 + symbol fallback, non-unique). | Yes (`demo` \| `real`) |
-| **Alias** | Secondary or historical performance identity associated with an artist. Linked reversibly. | Yes (`demo` \| `real`) |
-| **Release** | Audio release entity (album, EP, single, compilation, white label). | Yes (`demo` \| `real`) |
-| **Track** | Individual track metadata linked to a Release. | Yes (`demo` \| `real`) |
-| **Label** | Record label, micro-imprint, collective, or netlabel. | Yes (`demo` \| `real`) |
-| **PlatformProfile** | Platform-specific account (e.g. Bandcamp, SoundCloud, Spotify, Discogs). May have ambiguous ownership or link to multiple entities. | Yes (`demo` \| `real`) |
-| **Source** | Origin entity or archive repository from which facts were gathered (e.g., Discogs dump, Wayback snapshot). | Yes (`demo` \| `real`) |
-| **Evidence** | Discrete atomic proof item extracted from a Source. Records `evidenceType`, snippet, and timestamps. | Yes (`demo` \| `real`) |
-| **Relationship** | Typed, directed edge between entities using strongly typed FKs (`fromArtistId`, `fromReleaseId`, `fromLabelId`, `toArtistId`, `toReleaseId`, `toLabelId`). Stores `assertionStatus`, confidence (0-100), and reversibility flags. | Yes (`demo` \| `real`) |
-| **RelationshipReview** | Append-only audit history table recording reviews and confidence changes by system or user. | Yes (`demo` \| `real`) |
-| **RelationshipEvidence** | Many-to-many junction table connecting a `Relationship` to supporting `Evidence` records. | Yes (`demo` \| `real`) |
-| **Investigation** | Excavation session tracking state machine status, autonomy mode, depth budget, and metrics. State persisted on every transition. | Yes (`demo` \| `real`) |
-| **InvestigationTask** | Idempotent sub-task within an investigation, uniquely identified by a canonical JSON SHA-256 deduplication key. | Yes (`demo` \| `real`) |
-| **Finding** | Standardized research discovery generated during an investigation, with normalized ranking scores. | Yes (`demo` \| `real`) |
-| **AvailabilitySnapshot** | Observation of current/historical web accessibility and preservation state (`not_found`, `not_indexed`, `unavailable`, `deleted`, `historically_archived`). | Yes (`demo` \| `real`) |
-| **VaultCollection** | User-curated preservation set containing bookmarked artists, releases, and network subgraphs. | Yes (`demo` \| `real`) |
-| **VaultItem** | Junction record binding an entity or discovery finding into a VaultCollection. | Yes (`demo` \| `real`) |
+| Entity                   | Primary Responsibility                                                                                                                                                                                                            | Data Origin Enforced   |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
+| **Artist**               | Canonical artist identity record; preserves `rawName`, `nfcName` (display), `caseFoldedKey` (NFKC + case folding, non-unique), and `skeletonKey` (UTR #39 + symbol fallback, non-unique).                                         | Yes (`demo` \| `real`) |
+| **Alias**                | Secondary or historical performance identity associated with an artist. Linked reversibly.                                                                                                                                        | Yes (`demo` \| `real`) |
+| **Release**              | Audio release entity (album, EP, single, compilation, white label).                                                                                                                                                               | Yes (`demo` \| `real`) |
+| **Track**                | Individual track metadata linked to a Release.                                                                                                                                                                                    | Yes (`demo` \| `real`) |
+| **Label**                | Record label, micro-imprint, collective, or netlabel.                                                                                                                                                                             | Yes (`demo` \| `real`) |
+| **PlatformProfile**      | Platform-specific account (e.g. Bandcamp, SoundCloud, Spotify, Discogs). May have ambiguous ownership or link to multiple entities.                                                                                               | Yes (`demo` \| `real`) |
+| **Source**               | Origin entity or archive repository from which facts were gathered (e.g., Discogs dump, Wayback snapshot).                                                                                                                        | Yes (`demo` \| `real`) |
+| **Evidence**             | Discrete atomic proof item extracted from a Source. Records `evidenceType`, snippet, and timestamps.                                                                                                                              | Yes (`demo` \| `real`) |
+| **Relationship**         | Typed, directed edge between entities using strongly typed FKs (`fromArtistId`, `fromReleaseId`, `fromLabelId`, `toArtistId`, `toReleaseId`, `toLabelId`). Stores `assertionStatus`, confidence (0-100), and reversibility flags. | Yes (`demo` \| `real`) |
+| **RelationshipReview**   | Append-only audit history table recording reviews and confidence changes by system or user.                                                                                                                                       | Yes (`demo` \| `real`) |
+| **RelationshipEvidence** | Many-to-many junction table connecting a `Relationship` to supporting `Evidence` records.                                                                                                                                         | Yes (`demo` \| `real`) |
+| **Investigation**        | Excavation session tracking state machine status, autonomy mode, depth budget, and metrics. State persisted on every transition.                                                                                                  | Yes (`demo` \| `real`) |
+| **InvestigationTask**    | Idempotent sub-task within an investigation, uniquely identified by a canonical JSON SHA-256 deduplication key.                                                                                                                   | Yes (`demo` \| `real`) |
+| **Finding**              | Standardized research discovery generated during an investigation, with normalized ranking scores.                                                                                                                                | Yes (`demo` \| `real`) |
+| **AvailabilitySnapshot** | Observation of current/historical web accessibility and preservation state (`not_found`, `not_indexed`, `unavailable`, `deleted`, `historically_archived`).                                                                       | Yes (`demo` \| `real`) |
+| **VaultCollection**      | User-curated preservation set containing bookmarked artists, releases, and network subgraphs.                                                                                                                                     | Yes (`demo` \| `real`) |
+| **VaultItem**            | Junction record binding an entity or discovery finding into a VaultCollection.                                                                                                                                                    | Yes (`demo` \| `real`) |
 
 ---
 
 ## 2. Key Refinements & Structural Axioms
 
 ### 2.1 The Two Separate Axes: Evidence Type vs Assertion Status
-To prevent conflating *how information was obtained* with *how much we trust it*, the domain model decouples these into two orthogonal dimensions:
+
+To prevent conflating _how information was obtained_ with _how much we trust it_, the domain model decouples these into two orthogonal dimensions:
 
 1. **`EvidenceType` (Provenance - How it was obtained):**
    - `direct`: Explicit primary documentation (e.g., liner notes, official artist website, direct bandcamp bio).
@@ -48,7 +49,9 @@ To prevent conflating *how information was obtained* with *how much we trust it*
    - `hypothesis`: Speculative candidate generated by autonomous engine.
 
 ### 2.2 Reversible Identity Links & Append-Only Review Log
+
 Artists are **never** destructively merged or deleted when an alias or shared identity is confirmed.
+
 - `Artist` records retain their unique canonical IDs.
 - Identity connections are stored in `Relationship` with `relationshipType = "ALIAS_OF"` or `"SAME_PERSON_AS"`.
 - Relationships track `confidence` ($0 \dots 100$ enforced via SQL `CHECK (confidence >= 0 AND confidence <= 100)`).
@@ -61,11 +64,14 @@ Artists are **never** destructively merged or deleted when an alias or shared id
 - If a link is disputed or overturned, the relationship is marked `isRevoked = true`, preserving complete audit history.
 
 ### 2.3 Strongly Typed Relationship Endpoints (No Loose Polymorphic Columns)
+
 To guarantee strict database referential integrity, eliminate dangling keys, and support standard foreign key indexing, `Relationship` implements explicit foreign keys rather than polymorphic strings:
+
 - From endpoints: `fromArtistId`, `fromReleaseId`, `fromLabelId`
 - To endpoints: `toArtistId`, `toReleaseId`, `toLabelId`
 
 Enforced in PostgreSQL via migration CHECK constraints:
+
 ```sql
 ALTER TABLE "Relationship" ADD CONSTRAINT check_relationship_from_endpoint
   CHECK ((("fromArtistId" IS NOT NULL)::int + ("fromReleaseId" IS NOT NULL)::int + ("fromLabelId" IS NOT NULL)::int) = 1);
@@ -75,7 +81,9 @@ ALTER TABLE "Relationship" ADD CONSTRAINT check_relationship_to_endpoint
 ```
 
 ### 2.4 Unicode Representation & Homoglyph Collision Detection
+
 Every textual entity (Artist, Alias, Label) stores four distinct representations:
+
 1. `rawName`: The exact byte sequence provided by user or upstream source (preserves RTL, combining characters, zero-width characters, emojis).
 2. `nfcName`: Unicode Standard Annex #15 Normalization Form C (canonical composition). Primary display form.
 3. `caseFoldedKey`: Generated via NFKC followed by Unicode full case-folding (`raw.normalize('NFKC').toLowerCase()`). Collapses fullwidth typography (`ＮＥＯ` $\rightarrow$ `neo`) and stylistic character variations. **Indexed, but strictly NOT unique.**
@@ -84,7 +92,9 @@ Every textual entity (Artist, Alias, Label) stores four distinct representations
    **Indexed, but strictly NOT unique.** Allows detecting collisions between distinct artists claiming identical or homoglyphic names.
 
 ### 2.5 Data Origin Isolation: Real Cannot Reference Demo
+
 To ensure mathematical separation between demo test fixtures and verified real discoveries:
+
 - `dataOrigin: demo | real` is required on all models.
 - Enforced via PostgreSQL trigger / rule:
   ```sql
@@ -125,26 +135,26 @@ erDiagram
     Artist ||--o{ PlatformProfile : "linked profiles"
     Artist ||--o{ Release : "primary artist"
     Artist ||--o{ Relationship : "fromArtist / toArtist"
-    
+
     Release ||--o{ Track : "contains"
     Release }o--o| Label : "released by"
     Release ||--o{ AvailabilitySnapshot : "has availability records"
     Release ||--o{ Relationship : "fromRelease / toRelease"
-    
+
     Label ||--o{ Relationship : "fromLabel / toLabel"
-    
+
     Relationship ||--o{ RelationshipReview : "review history"
     Relationship ||--o{ RelationshipEvidence : "substantiated by"
     Evidence ||--o{ RelationshipEvidence : "supports"
     Source ||--o{ Evidence : "yields"
-    
+
     Investigation ||--o{ InvestigationTask : "executes"
     Investigation ||--o{ Finding : "produces"
-    
+
     Finding ||--o| Relationship : "references connection"
     Finding }o--o| Artist : "discovers artist"
     Finding }o--o| Release : "discovers release"
-    
+
     VaultCollection ||--o{ VaultItem : "curates"
     VaultItem }o--o| Artist : "books artist"
     VaultItem }o--o| Release : "books release"
@@ -398,7 +408,7 @@ model Evidence {
 model Relationship {
   id               String                 @id @default(uuid())
   dataOrigin       DataOrigin             @default(demo)
-  
+
   // Typed FK endpoints (mutually exclusive via CHECK constraint)
   fromArtistId     String?
   fromReleaseId    String?
@@ -406,7 +416,7 @@ model Relationship {
   toArtistId       String?
   toReleaseId      String?
   toLabelId        String?
-  
+
   relationshipType String                 // "ALIAS_OF", "RELEASED_ON", "COLLABORATED_WITH", "MEMBER_OF"
   assertionStatus  AssertionStatus
   confidence       Int                    // 0-100 (CHECK constraint)

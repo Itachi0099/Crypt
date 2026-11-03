@@ -2,7 +2,7 @@
 
 **Version:** 1.0.0  
 **Status:** Approved for Implementation (Phase 0 Deliverable)  
-**Methodology:** Gated Phases with Strict Review & Stop-Points  
+**Methodology:** Gated Phases with Strict Review & Stop-Points
 
 ---
 
@@ -21,6 +21,7 @@ flowchart TD
 ---
 
 ## Phase 1 — Repository Foundation (R0.1)
+
 **Objective:** Establish monorepo scaffolding, strict TypeScript configs, linting, testing, Docker orchestration, and CI pipelines.
 
 - **Task 1.1:** Initialize pnpm workspace and Turborepo configuration (`turbo.json`, `pnpm-workspace.yaml`).
@@ -43,6 +44,7 @@ flowchart TD
 ---
 
 ## Phase 2 — Domain and Persistence (R0.2)
+
 **Objective:** Implement the validated Prisma schema, database migrations, Unicode processing utilities, and golden test fixtures.
 
 - **Task 2.1:** Finalize `prisma/schema.prisma` with all domain models (`Artist`, `Alias`, `Release`, `Track`, `Label`, `PlatformProfile`, `Source`, `Evidence`, `Relationship`, `RelationshipEvidence`, `Investigation`, `InvestigationTask`, `Finding`, `AvailabilitySnapshot`, `VaultCollection`, `VaultItem`) enforcing `dataOrigin: demo`.
@@ -64,6 +66,7 @@ flowchart TD
 ---
 
 ## Phase 3 — Research Contracts (R0.3)
+
 **Objective:** Define typed interfaces, Zod validation schemas, and mock adapters implementing all adapter outcomes.
 
 - **Task 3.1:** Define TypeScript contracts & Zod schemas for:
@@ -89,6 +92,7 @@ flowchart TD
 ---
 
 ## Phase 4 — Investigation Engine and Ranking (R0.5 Backend)
+
 **Objective:** Build the state-machine research orchestrator and configurable ranking engine.
 
 - **Task 4.1:** Implement the Investigation State Machine runner in `packages/discovery`:
@@ -109,6 +113,7 @@ flowchart TD
 ---
 
 ## Phase 5 — Frontend Interface (R0.4 + R0.5 UI)
+
 **Objective:** Implement the four user-facing screens in `apps/web` with Cytoscape.js and demo badging.
 
 - **Task 5.1:** Implement shared UI layout:
@@ -134,6 +139,7 @@ flowchart TD
 ---
 
 ## Phase 6 — Acceptance and Release Freeze
+
 **Objective:** Execute full R0 verification, Playwright end-to-end tests, production build, and deliver the completion report.
 
 - **Task 6.1:** Run acceptance test suite verifying all 10 R0 criteria:

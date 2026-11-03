@@ -1,4 +1,5 @@
 # CRYPT
+
 ## Product Definition & Engineering Blueprint
 
 **Version:** 1.0  
@@ -63,16 +64,16 @@ CRYPT asks: What else exists around this artist that you haven't discovered yet?
 
 These are engineering constraints, not just design principles.
 
-| Principle | Requirement |
-|---|---|
-| Discovery over popularity | Popularity must not dominate ranking |
-| Evidence over assumptions | Factual connections require provenance |
-| Identity preservation | Preserve original names and Unicode |
-| Multi-source architecture | No single platform dependency |
-| Autonomous but controllable | Users control excavation depth |
-| Archive-aware | Preserve historical metadata |
-| Open ecosystem | Support community-built adapters |
-| Transparent intelligence | Explain every recommendation |
+| Principle                   | Requirement                            |
+| --------------------------- | -------------------------------------- |
+| Discovery over popularity   | Popularity must not dominate ranking   |
+| Evidence over assumptions   | Factual connections require provenance |
+| Identity preservation       | Preserve original names and Unicode    |
+| Multi-source architecture   | No single platform dependency          |
+| Autonomous but controllable | Users control excavation depth         |
+| Archive-aware               | Preserve historical metadata           |
+| Open ecosystem              | Support community-built adapters       |
+| Transparent intelligence    | Explain every recommendation           |
 
 CRYPT must distinguish between verified facts, probable identity matches, algorithmic similarities and unverified hypotheses.
 
@@ -121,23 +122,25 @@ The system must independently execute multi-step research plans.
 
 ### Excavation depth
 
-| Level | Investigation scope |
-|---|---|
-| 0 | Original artist only |
-| 1 | Direct releases, aliases and labels |
-| 2 | Collaborators and label artists |
-| 3 | Second-degree relationships and compilations |
-| 4 | Historical releases and archive research |
-| 5 | Deep exploration across connected scenes |
+| Level | Investigation scope                          |
+| ----- | -------------------------------------------- |
+| 0     | Original artist only                         |
+| 1     | Direct releases, aliases and labels          |
+| 2     | Collaborators and label artists              |
+| 3     | Second-degree relationships and compilations |
+| 4     | Historical releases and archive research     |
+| 5     | Deep exploration across connected scenes     |
 
 ### Autonomy modes
 
 **Fully Autonomous**
+
 - Executes research without continuous user intervention.
 - Follows connections automatically.
 - Respects configured depth and research budgets.
 
 **Semi-Autonomous**
+
 - Presents discoveries for user approval.
 - Allows the user to choose which branches to explore.
 - Supports manually directed investigation.
@@ -148,16 +151,16 @@ Both modes must support pausing, resuming, cancellation and inspection.
 
 Each engine must operate independently and return standardized findings.
 
-| Engine | Responsibility |
-|---|---|
-| Identity Hunter | Unicode, symbols and unusual artist identities |
-| Alias Hunter | Alternate artist identities |
-| Sound Hunter | Audio and production similarity |
-| Label Hunter | Labels, collectives and compilations |
-| Scene Hunter | Connected underground communities |
-| Archive Hunter | Historical catalogs and defunct netlabels |
-| Lost Media Hunter | Historical availability and missing releases |
-| Cross-Platform Hunter | Finds artist presence across services |
+| Engine                | Responsibility                                 |
+| --------------------- | ---------------------------------------------- |
+| Identity Hunter       | Unicode, symbols and unusual artist identities |
+| Alias Hunter          | Alternate artist identities                    |
+| Sound Hunter          | Audio and production similarity                |
+| Label Hunter          | Labels, collectives and compilations           |
+| Scene Hunter          | Connected underground communities              |
+| Archive Hunter        | Historical catalogs and defunct netlabels      |
+| Lost Media Hunter     | Historical availability and missing releases   |
+| Cross-Platform Hunter | Finds artist presence across services          |
 
 All engines contribute to a shared discovery system and knowledge graph.
 
@@ -234,18 +237,18 @@ Every edge must contain a relationship type and evidence source.
 
 # 4. Non-Functional Requirements
 
-| Category | Requirement |
-|---|---|
-| Reliability | Failed source adapters cannot crash investigations |
-| Performance | Caching and asynchronous research |
-| Scalability | Independent background research workers |
-| Security | OAuth token protection |
-| Privacy | User-owned vaults and configurable sharing |
-| Accessibility | Keyboard navigation and readable contrast |
-| Maintainability | Modular source adapters |
-| Observability | Logs, retries, task status and error tracking |
-| Portability | Docker-based local development |
-| Open source | Documented APIs and contribution process |
+| Category        | Requirement                                        |
+| --------------- | -------------------------------------------------- |
+| Reliability     | Failed source adapters cannot crash investigations |
+| Performance     | Caching and asynchronous research                  |
+| Scalability     | Independent background research workers            |
+| Security        | OAuth token protection                             |
+| Privacy         | User-owned vaults and configurable sharing         |
+| Accessibility   | Keyboard navigation and readable contrast          |
+| Maintainability | Modular source adapters                            |
+| Observability   | Logs, retries, task status and error tracking      |
+| Portability     | Docker-based local development                     |
+| Open source     | Documented APIs and contribution process           |
 
 ## Out of Scope for Initial Release
 
@@ -329,6 +332,7 @@ Do not introduce microservices until actual scale and workload justify them.
 - Cytoscape.js
 
 Responsibilities:
+
 - Dashboard.
 - Search.
 - Investigation interface.
@@ -379,6 +383,7 @@ Independent workers:
 ### Storage Layer
 
 PostgreSQL:
+
 - Artists.
 - Aliases.
 - Releases.
@@ -388,6 +393,7 @@ PostgreSQL:
 - Findings.
 
 Redis:
+
 - Background queues.
 - Job state.
 - Caching.
@@ -397,21 +403,21 @@ Redis:
 
 # 7. Recommended Technology Stack
 
-| Component | Technology |
-|---|---|
-| Frontend | Next.js + React + TypeScript |
-| Styling | Tailwind CSS |
-| Graph Visualization | Cytoscape.js |
-| Backend | Next.js route handlers initially |
-| Database | PostgreSQL |
-| ORM | Prisma |
-| Background Jobs | Redis + BullMQ |
-| Validation | Zod |
-| Testing | Vitest + Playwright |
-| Deployment | Vercel + worker hosting |
-| Local Development | Docker Compose |
-| Future Audio Analysis | Essentia / librosa |
-| Future Vector Search | pgvector |
+| Component             | Technology                       |
+| --------------------- | -------------------------------- |
+| Frontend              | Next.js + React + TypeScript     |
+| Styling               | Tailwind CSS                     |
+| Graph Visualization   | Cytoscape.js                     |
+| Backend               | Next.js route handlers initially |
+| Database              | PostgreSQL                       |
+| ORM                   | Prisma                           |
+| Background Jobs       | Redis + BullMQ                   |
+| Validation            | Zod                              |
+| Testing               | Vitest + Playwright              |
+| Deployment            | Vercel + worker hosting          |
+| Local Development     | Docker Compose                   |
+| Future Audio Analysis | Essentia / librosa               |
+| Future Vector Search  | pgvector                         |
 
 Potential later additions include a dedicated graph database if PostgreSQL graph queries become a bottleneck.
 
@@ -421,19 +427,19 @@ Potential later additions include a dedicated graph database if PostgreSQL graph
 
 Initial entities:
 
-| Entity | Purpose |
-|---|---|
-| Artist | Canonical artist record |
-| Alias | Alternate or published identity |
-| Release | Album, EP, single or compilation |
-| Track | Individual track metadata |
-| Label | Record label or collective |
-| PlatformProfile | Source-specific artist profile |
-| Source | Evidence and origin of information |
-| Relationship | Typed connections between entities |
-| Investigation | Excavation session |
-| Finding | Research result |
-| VaultCollection | User-owned collection |
+| Entity               | Purpose                                      |
+| -------------------- | -------------------------------------------- |
+| Artist               | Canonical artist record                      |
+| Alias                | Alternate or published identity              |
+| Release              | Album, EP, single or compilation             |
+| Track                | Individual track metadata                    |
+| Label                | Record label or collective                   |
+| PlatformProfile      | Source-specific artist profile               |
+| Source               | Evidence and origin of information           |
+| Relationship         | Typed connections between entities           |
+| Investigation        | Excavation session                           |
+| Finding              | Research result                              |
+| VaultCollection      | User-owned collection                        |
 | AvailabilitySnapshot | Historical/current availability observations |
 
 Important distinction:
@@ -446,16 +452,16 @@ Multiple profiles may belong to one artist, and one profile may have ambiguous o
 
 # 9. Source Integration Strategy
 
-| Source | Purpose | Integration |
-|---|---|---|
-| Spotify | Mainstream identity and metadata | Official API |
-| MusicBrainz | Artist identities and relationships | Public API |
-| Discogs | Releases, labels and credits | API |
-| Bandcamp | Independent releases and labels | Permitted public discovery/indexing |
-| SoundCloud | Profiles, uploads and repost connections | Available APIs and public indexed metadata |
-| Internet Archive | Historical collections | Archive APIs |
-| Wayback Machine | Historical web pages | CDX and archived snapshots |
-| General Web | Unknown aliases and underground connections | Search provider |
+| Source           | Purpose                                     | Integration                                |
+| ---------------- | ------------------------------------------- | ------------------------------------------ |
+| Spotify          | Mainstream identity and metadata            | Official API                               |
+| MusicBrainz      | Artist identities and relationships         | Public API                                 |
+| Discogs          | Releases, labels and credits                | API                                        |
+| Bandcamp         | Independent releases and labels             | Permitted public discovery/indexing        |
+| SoundCloud       | Profiles, uploads and repost connections    | Available APIs and public indexed metadata |
+| Internet Archive | Historical collections                      | Archive APIs                               |
+| Wayback Machine  | Historical web pages                        | CDX and archived snapshots                 |
+| General Web      | Unknown aliases and underground connections | Search provider                            |
 
 All source adapters must use standardized response contracts.
 
@@ -468,11 +474,7 @@ interface SourceResult<T> {
   observedAt: string;
   retrievedAt: string;
   confidence: number;
-  evidenceType:
-    | "direct"
-    | "indexed"
-    | "archived"
-    | "inferred";
+  evidenceType: "direct" | "indexed" | "archived" | "inferred";
 }
 ```
 
@@ -596,33 +598,33 @@ All simulated findings must be explicitly labeled as demo data.
 
 ## R0 Acceptance Criteria
 
-| Test | Expected Result |
-|---|---|
-| Unicode identity preservation | Pass |
-| Multiple aliases | Pass |
-| Artist name collision handling | Pass |
-| Relationship persistence | Pass |
-| Source provenance | Pass |
-| Graph rendering | Pass |
-| Investigation state management | Pass |
-| Mock adapter contract | Pass |
-| TypeScript typecheck | Zero errors |
-| Production build | Successful |
+| Test                           | Expected Result |
+| ------------------------------ | --------------- |
+| Unicode identity preservation  | Pass            |
+| Multiple aliases               | Pass            |
+| Artist name collision handling | Pass            |
+| Relationship persistence       | Pass            |
+| Source provenance              | Pass            |
+| Graph rendering                | Pass            |
+| Investigation state management | Pass            |
+| Mock adapter contract          | Pass            |
+| TypeScript typecheck           | Zero errors     |
+| Production build               | Successful      |
 
 ---
 
 # 12. Development Roadmap
 
-| Milestone | Focus | Expected Outcome |
-|---|---|---|
-| R0 | Foundation | Functional application and domain model |
-| R1 | Identity Engine | Real artist and alias resolution |
-| R2 | Source Integrations | Spotify, MusicBrainz, Discogs and web research |
-| R3 | Excavation Engine | Autonomous multi-step investigations |
-| R4 | Underground Intelligence | Label, scene and archive discovery |
-| R5 | Sound Intelligence | Audio features and similarity |
-| R6 | Discovery Graph | Advanced graph exploration |
-| R7 | Open-Source Release | Documentation and public deployment |
+| Milestone | Focus                    | Expected Outcome                               |
+| --------- | ------------------------ | ---------------------------------------------- |
+| R0        | Foundation               | Functional application and domain model        |
+| R1        | Identity Engine          | Real artist and alias resolution               |
+| R2        | Source Integrations      | Spotify, MusicBrainz, Discogs and web research |
+| R3        | Excavation Engine        | Autonomous multi-step investigations           |
+| R4        | Underground Intelligence | Label, scene and archive discovery             |
+| R5        | Sound Intelligence       | Audio features and similarity                  |
+| R6        | Discovery Graph          | Advanced graph exploration                     |
+| R7        | Open-Source Release      | Documentation and public deployment            |
 
 The sequence is intentional. Reliable identity resolution and provenance must come before unrestricted autonomous exploration.
 
@@ -674,17 +676,17 @@ The community should eventually be able to contribute new research engines and s
 
 # 14. Risks and Engineering Safeguards
 
-| Risk | Mitigation |
-|---|---|
-| Duplicate artists | Entity resolution and manual confirmation |
-| False alias matches | Confidence thresholds and evidence |
-| API restrictions | Independent adapters and graceful degradation |
-| Search noise | Multi-stage candidate filtering |
-| Endless excavation | Depth, budget and task limits |
-| Broken archive links | Availability snapshots and historical URLs |
-| Hallucinated findings | Source-backed claims only |
-| Excessive API requests | Caching, rate limits and deduplication |
-| Copyright concerns | Metadata-first architecture and permitted links |
+| Risk                   | Mitigation                                      |
+| ---------------------- | ----------------------------------------------- |
+| Duplicate artists      | Entity resolution and manual confirmation       |
+| False alias matches    | Confidence thresholds and evidence              |
+| API restrictions       | Independent adapters and graceful degradation   |
+| Search noise           | Multi-stage candidate filtering                 |
+| Endless excavation     | Depth, budget and task limits                   |
+| Broken archive links   | Availability snapshots and historical URLs      |
+| Hallucinated findings  | Source-backed claims only                       |
+| Excessive API requests | Caching, rate limits and deduplication          |
+| Copyright concerns     | Metadata-first architecture and permitted links |
 
 CRYPT must distinguish between:
 
@@ -746,12 +748,15 @@ Build deterministic research contracts first, then introduce intelligence where 
 Three central pillars:
 
 ### Identity
+
 Who is behind the strange names?
 
 ### Discovery
+
 What connections have we not explored?
 
 ### Preservation
+
 What music is disappearing from the internet?
 
 **Final Product Philosophy:**

@@ -3,12 +3,14 @@
 **Status:** Accepted (Amended)  
 **Date:** 2026-11-03  
 **Deciders:** Lead Engineer  
-**Consulted:** CRYPT Product Definition v1.0.1  
+**Consulted:** CRYPT Product Definition v1.0.1
 
 ---
 
 ## Context
+
 Underground and experimental music producers frequently utilize non-standard naming conventions:
+
 - Pure symbols and Braille characters (e.g. `⣾⣽⣻⢿`, `†‡†`, `//▽▲▽\\`).
 - Fullwidth and halfwidth typography (e.g. `ＮＥＯ ＴＯＫＹＯ`).
 - Combining diacritical marks and Zalgo text (e.g. `V̴O̴I̴D̴`).
@@ -41,7 +43,7 @@ We enforce a strict four-layer, non-destructive Unicode representation model acr
 4. **`skeletonKey` (Confusables Skeleton & Symbol Fallback):**
    - Implements Unicode Technical Report #39 (UTR #39) "Unicode Security Mechanisms" Confusables algorithm.
    - Maps visually indistinguishable characters from disparate scripts to a prototype skeleton (e.g., Cyrillic Small Letter A `а` $\rightarrow$ Latin `a`, Greek Small Letter Omicron `ο` $\rightarrow$ Latin `o`, Fullwidth Latin `Ａ` $\rightarrow$ Latin `A`).
-   - **Symbol-Only Fallback Definition:** When an input consists entirely of symbols, punctuation, Braille, or emojis (where standard UTR #39 letter-skeleton mappings produce no alphanumeric characters), the skeleton algorithm applies the *Canonical Symbol Representation*:
+   - **Symbol-Only Fallback Definition:** When an input consists entirely of symbols, punctuation, Braille, or emojis (where standard UTR #39 letter-skeleton mappings produce no alphanumeric characters), the skeleton algorithm applies the _Canonical Symbol Representation_:
      $$\text{skeletonKey} = \text{"sym:"} + \text{NFC}(\text{stripIgnorable}(\text{rawName}))$$
      where non-spacing marks, default ignorable code points, and zero-width spaces are stripped, while Braille patterns, emojis, and geometric symbols are preserved in stable NFC order. This prevents distinct symbol artists (e.g. `⣾⣽⣻⢿` vs `†‡†`) from collapsing into an empty string, while ensuring identical symbol sequences match deterministically.
    - **Indexed, but strictly NOT unique**, allowing the system to detect homoglyph collisions between distinct artists who share an identical visual skeleton.
@@ -49,11 +51,13 @@ We enforce a strict four-layer, non-destructive Unicode representation model acr
 ## Consequences
 
 ### Positive
+
 - Zero loss of identity: Cryptic and symbolic underground artists retain their precise visual names.
 - Case and compatibility search works reliably across fullwidth, ligatures, and diacritics via `caseFoldedKey`.
 - Homoglyph collisions and spoofing are surfaced cleanly through non-unique `skeletonKey` queries without merging or data loss.
 - Non-alphanumeric and symbol-only identities have deterministic, collision-aware skeleton clustering.
 
 ### Negative / Trade-offs
+
 - Requires generating four strings per entity on insert/update.
 - Memory overhead for storing indices on `nfcName`, `caseFoldedKey`, and `skeletonKey`.

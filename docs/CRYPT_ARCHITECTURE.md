@@ -2,7 +2,7 @@
 
 **Version:** 1.0.1  
 **Status:** Approved with Amendments (Phase 0)  
-**System Class:** Monorepo Distributed Research Engine & Knowledge Graph  
+**System Class:** Monorepo Distributed Research Engine & Knowledge Graph
 
 ---
 
@@ -120,6 +120,7 @@ flowchart TD
 ## 3. Accessible Graph & Table Dual-View Architecture
 
 To meet strict accessibility standards and provide complete screen-reader compatibility:
+
 1. **Interactive Cytoscape Canvas:** High-performance visual canvas for visual spatial exploration of entities, clusters, and directed relationship paths.
 2. **Accessible Relationship Table View (`RelationshipTable`):**
    - Implemented as a semantic HTML table with ARIA attributes (`role="table"`, `aria-sort`, `role="row"`, `role="cell"`).
@@ -133,6 +134,7 @@ To meet strict accessibility standards and provide complete screen-reader compat
 ## 4. Research Orchestration & State Machine Architecture
 
 ### 4.1 Investigation Finite State Machine
+
 Every investigation lifecycle conforms to a deterministic state machine:
 
 ```mermaid
@@ -154,11 +156,13 @@ stateDiagram-v2
 ```
 
 ### 4.2 State Machine Persistence Guarantee
+
 - **Zero-In-Memory-Only State:** On **every state transition** (`queued` $\rightarrow$ `running` $\rightarrow$ `paused` $\rightarrow$ `awaiting_approval` $\rightarrow$ `completed` | `failed` | `cancelled`), the state, progress metrics, and timestamps are written directly to PostgreSQL within a transaction.
 - **Task State Transitions:** Each task transition (`pending` $\rightarrow$ `running` $\rightarrow$ `completed` | `failed`) updates `InvestigationTask` synchronously in the database.
 - **Process Restart Resumption:** If the application process terminates or restarts, on boot the orchestrator detects investigations in `running` or `paused` state and resumes unfinished tasks without duplicate processing.
 
 ### 4.3 Task Deduplication & Idempotency
+
 To prevent redundant queries across overlapping branch excavations, every sub-task computes an immutable deduplication key using RFC 8785 Canonical JSON Serialization:
 $$\text{taskKey} = \text{SHA256}(\text{CanonicalJSON}(\{\text{depth}, \text{engineName}, \text{parameters}, \text{targetEntityId}, \text{targetEntityType}\}))$$
 Object keys are sorted recursively, strings are NFC-normalized, and undefined values are omitted.
@@ -168,10 +172,12 @@ Object keys are sorted recursively, strings are NFC-normalized, and undefined va
 ## 5. Typed Foreign Key Relationship Endpoints
 
 Rather than using unconstrained polymorphic string pairs (`fromEntityType: string, fromEntityId: string`), `Relationship` declares explicit, strongly typed foreign key columns:
+
 - `fromArtistId`, `fromReleaseId`, `fromLabelId`
 - `toArtistId`, `toReleaseId`, `toLabelId`
 
 Enforced via PostgreSQL CHECK constraints ensuring mutually exclusive endpoints:
+
 ```sql
 CHECK (((fromArtistId IS NOT NULL)::int + (fromReleaseId IS NOT NULL)::int + (fromLabelId IS NOT NULL)::int) = 1)
 CHECK (((toArtistId IS NOT NULL)::int + (toReleaseId IS NOT NULL)::int + (toLabelId IS NOT NULL)::int) = 1)
@@ -184,6 +190,7 @@ Each relationship also connects to an append-only audit trail: `RelationshipRevi
 ## 6. Data Origin Isolation & Integrity Trigger
 
 To mathematically prevent synthetic `demo` data from contaminating production `real` research graphs:
+
 - Every table has an indexed column `dataOrigin: DataOrigin ('demo' | 'real')`.
 - A raw-SQL trigger enforces: **A `real` record can never reference a `demo` record.**
 - Any attempt to create a `real` Relationship, Release, or Track referencing a `demo` entity will abort the transaction with an explicit `DataOriginViolation` error.
