@@ -16,7 +16,7 @@ import { browserOwner } from "@/lib/browser-owner";
 import { recentInvestigations } from "@/lib/investigations";
 import "./home.css";
 
-const catalogs = ["Discogs", "Bandcamp", "SoundCloud", "MusicBrainz", "Internet Archive"];
+const catalogs = ["Discogs", "Bandcamp", "SoundCloud", "MusicBrainz", "Internet Archive", "Audius"];
 
 export default async function HomePage() {
   const owner = await browserOwner();

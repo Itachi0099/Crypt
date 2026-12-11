@@ -177,6 +177,7 @@ test("shows Archive results while MusicBrainz is busy and retries only MusicBrai
       });
     }
 
+    if (source !== "musicbrainz") return route.fulfill({ json: { sources: [] } });
     if (++musicBrainzRequests === 1) {
       await firstRequest;
       return route.fulfill({

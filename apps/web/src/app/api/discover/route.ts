@@ -1,8 +1,11 @@
-import { searchMusicBrainz } from "@/lib/musicbrainz";
 import { CatalogError, searchInternetArchive } from "@crypt/source-adapters";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { apiError } from "@/lib/api";
+import { searchAudius } from "@/lib/audius";
+import { discoverySources, sourceNames, type SourceResults } from "@/lib/discovery-sources";
+import { searchMusicBrainz } from "@/lib/musicbrainz";
+import { configuredPlatformSearch, searchNativePlatform } from "@/lib/platform-provider";
 
 const querySchema = z.object({
   q: z.string().trim().max(120).default(""),
@@ -10,7 +13,7 @@ const querySchema = z.object({
   by: z.enum(["artist", "label", "archive-credit"]).optional(),
   id: z.string().uuid().optional(),
   audio: z.literal("1").optional(),
-  source: z.enum(["musicbrainz", "archive"]).optional(),
+  source: z.enum(["musicbrainz", "archive", "audius", "discogs"]).optional(),
 });
 
 export async function GET(request: Request) {
@@ -22,30 +25,47 @@ export async function GET(request: Request) {
   if (by && by !== "archive-credit" && !id)
     return apiError("An artist or label catalog ID is required.", 400);
 
-  const jobs = [];
-  if (source !== "archive" && kind !== "archive" && by !== "archive-credit") {
-    jobs.push({
-      name: "MusicBrainz",
-      result: searchMusicBrainz({
-        query: q,
-        kind,
-        related: by && id ? { id, kind: by, name: q } : undefined,
-      }),
-    });
-  }
-  if (
-    source !== "musicbrainz" &&
-    ((kind === "release" && !by) || kind === "archive" || by === "archive-credit")
-  ) {
-    jobs.push({
-      name: "Internet Archive",
-      result: searchInternetArchive(q, by === "archive-credit", Boolean(audio)),
-    });
-  }
-  const completed = await Promise.all(
-    jobs.map(async ({ name, result }) => {
+  const choices = discoverySources(kind, by, configuredPlatformSearch().discogs);
+  const selected = source ? choices.filter((choice) => choice === source) : choices;
+  const sources = await Promise.all(
+    selected.map(async (choice): Promise<SourceResults> => {
+      const name = sourceNames[choice];
       try {
-        return { source: name, items: await result };
+        if (choice === "archive")
+          return {
+            source: name,
+            items: await searchInternetArchive(q, by === "archive-credit", Boolean(audio)),
+          };
+        if (choice === "musicbrainz" && kind !== "archive")
+          return {
+            source: name,
+            items: await searchMusicBrainz({
+              query: q,
+              kind,
+              related:
+                (by === "artist" || by === "label") && id ? { id, kind: by, name: q } : undefined,
+            }),
+          };
+        if (choice === "audius" && kind !== "archive" && kind !== "label")
+          return { source: name, items: await searchAudius(kind, q) };
+        if (choice === "discogs" && kind !== "archive" && kind !== "track") {
+          const matches = await searchNativePlatform("discogs", kind, q);
+          return {
+            source: name,
+            items: matches.map(({ destination, title, year }) => ({
+              id: destination.url,
+              kind,
+              source: name,
+              name: title,
+              url: destination.url,
+              date: year,
+              credits: [],
+              related: [],
+              tags: [],
+            })),
+          };
+        }
+        return { source: name, items: [] };
       } catch (error) {
         return {
           source: name,
@@ -56,5 +76,5 @@ export async function GET(request: Request) {
       }
     })
   );
-  return NextResponse.json({ sources: completed });
+  return NextResponse.json({ sources });
 }

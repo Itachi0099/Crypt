@@ -1,15 +1,21 @@
 "use client";
 
-import type { ArchiveTrack, CatalogLink, LiveKind, LiveResult } from "@crypt/source-adapters";
-import { Search, Radio } from "lucide-react";
+import type { ArchiveTrack, CatalogLink } from "@crypt/source-adapters";
+import { ArrowUpRight, Search, Radio } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { AudioInput } from "@/lib/browser-audio";
 import { apiRequest, describeError } from "@/lib/client-api";
+import {
+  discoverySources,
+  sourceNames,
+  type CatalogSource,
+  type SearchKind,
+  type SourceResults,
+} from "@/lib/discovery-sources";
 import { PlatformLookup } from "./PlatformLookup";
 import { ExcavateButton } from "./ExcavateButton";
 import { AudioLab, maxCandidates, trackKey } from "./AudioLab";
 
-type SearchKind = LiveKind | "archive";
 type Query = {
   q: string;
   kind: SearchKind;
@@ -17,21 +23,21 @@ type Query = {
   id?: string;
   audio?: boolean;
 };
-const sourceNames = { musicbrainz: "MusicBrainz", archive: "Internet Archive" } as const;
-type CatalogSource = keyof typeof sourceNames;
-type SourceResults = {
-  source: (typeof sourceNames)[CatalogSource];
-  items: LiveResult[];
-  error?: string;
-};
 type TrackList = { tracks?: ArchiveTrack[]; error?: string };
 
-export function DiscoveryExplorer({ platformUrl }: { platformUrl?: string }) {
+export function DiscoveryExplorer({
+  platformUrl,
+  discogsSearch,
+}: {
+  platformUrl?: string;
+  discogsSearch: boolean;
+}) {
   const [query, setQuery] = useState("");
   const [kind, setKind] = useState<SearchKind>("release");
   const [audioOnly, setAudioOnly] = useState(false);
   const [current, setCurrent] = useState<Query>();
   const [sources, setSources] = useState<SourceResults[]>([]);
+  const [catalogFilter, setCatalogFilter] = useState<CatalogSource | "all">("all");
   const [loading, setLoading] = useState(false);
   const [loadError, setLoadError] = useState("");
   const [tracksByItem, setTracksByItem] = useState<Record<string, TrackList>>({});
@@ -52,19 +58,18 @@ export function DiscoveryExplorer({ platformUrl }: { platformUrl?: string }) {
     currentSearch.current = controller;
     setLoading(true);
     setLoadError("");
-    if (!retrySource) setSources([]);
+    if (!retrySource) {
+      setSources([]);
+      setCatalogFilter("all");
+    }
     setCurrent(input);
     const params = new URLSearchParams({ q: input.q, kind: input.kind });
     if (input.by) params.set("by", input.by);
     if (input.id) params.set("id", input.id);
     if (input.audio) params.set("audio", "1");
-    const selected: CatalogSource[] = retrySource
+    const selected = retrySource
       ? [retrySource]
-      : input.kind === "archive" || input.by === "archive-credit"
-        ? ["archive"]
-        : input.kind === "release" && !input.by
-          ? ["musicbrainz", "archive"]
-          : ["musicbrainz"];
+      : discoverySources(input.kind, input.by, discogsSearch);
 
     await Promise.all(
       selected.map(async (source) => {
@@ -166,6 +171,11 @@ export function DiscoveryExplorer({ platformUrl }: { platformUrl?: string }) {
     items.filter(({ archivedReleaseId, licenseUrl }) => archivedReleaseId && licenseUrl)
   );
 
+  const catalogs = current ? discoverySources(current.kind, current.by, discogsSearch) : [];
+  const visibleResults = sources.filter(
+    ({ source }) => catalogFilter === "all" || source === sourceNames[catalogFilter]
+  );
+
   async function autoQueue() {
     setQueuing(true);
     setQueueMessage("");
@@ -205,6 +215,14 @@ export function DiscoveryExplorer({ platformUrl }: { platformUrl?: string }) {
             by sound.
           </p>
         </div>
+        <a
+          className="inline-action flex items-center gap-1 text-sm"
+          href="https://github.com/Itachi0099/Crypt/issues/new?template=suggest-source.yml"
+          target="_blank"
+          rel="noopener"
+        >
+          Suggest a source or correction <ArrowUpRight size={14} aria-hidden="true" />
+        </a>
       </header>
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_350px] xl:items-start">
         <div className="min-w-0 space-y-4">
@@ -237,7 +255,15 @@ export function DiscoveryExplorer({ platformUrl }: { platformUrl?: string }) {
                     <option value="archive">Archived netlabels</option>
                   </select>
                 </label>
-                <button className="button button-primary" disabled={loading}>
+                <button
+                  className="button button-primary"
+                  disabled={
+                    loading &&
+                    query.trim() === current?.q &&
+                    kind === current?.kind &&
+                    audioOnly === Boolean(current.audio)
+                  }
+                >
                   <Search size={14} aria-hidden="true" className="mr-2" />
                   {loading ? "Searching…" : "Search live catalogs"}
                 </button>
@@ -274,6 +300,33 @@ export function DiscoveryExplorer({ platformUrl }: { platformUrl?: string }) {
             </div>
           </section>
           {!platformUrl && <PlatformLookup />}
+          {catalogs.length > 1 && (
+            <div
+              className="flex flex-wrap gap-2"
+              role="group"
+              aria-label="Filter results by catalog"
+            >
+              <button
+                type="button"
+                className="button"
+                aria-pressed={catalogFilter === "all"}
+                onClick={() => setCatalogFilter("all")}
+              >
+                All catalogs
+              </button>
+              {catalogs.map((source) => (
+                <button
+                  type="button"
+                  className="button"
+                  key={source}
+                  aria-pressed={catalogFilter === source}
+                  onClick={() => setCatalogFilter(source)}
+                >
+                  {sourceNames[source]}
+                </button>
+              ))}
+            </div>
+          )}
           <div aria-live="polite" className="space-y-4">
             {loading && <p className="muted">Looking up source records…</p>}
             {loadError && (
@@ -306,7 +359,7 @@ export function DiscoveryExplorer({ platformUrl }: { platformUrl?: string }) {
                 </a>
               </div>
             )}
-            {sources.map(({ source, items, error }) => (
+            {visibleResults.map(({ source, items, error }) => (
               <section key={source} className="catalog-results space-y-3">
                 <h2 className="section-title">{source}</h2>
                 {error && (
@@ -317,9 +370,10 @@ export function DiscoveryExplorer({ platformUrl }: { platformUrl?: string }) {
                         type="button"
                         className="button"
                         disabled={loading}
-                        onClick={() =>
-                          void search(current, source === "MusicBrainz" ? "musicbrainz" : "archive")
-                        }
+                        onClick={() => {
+                          const id = catalogs.find((catalog) => sourceNames[catalog] === source);
+                          if (id) void search(current, id);
+                        }}
                       >
                         Retry {source}
                       </button>
@@ -378,6 +432,11 @@ export function DiscoveryExplorer({ platformUrl }: { platformUrl?: string }) {
                         {item.source === "MusicBrainz" && (
                           <ExcavateButton
                             catalog={{ provider: "musicbrainz", kind: item.kind, id: item.id }}
+                          />
+                        )}
+                        {item.source === "Discogs" && item.kind !== "track" && (
+                          <ExcavateButton
+                            catalog={{ provider: "platform", kind: item.kind, url: item.url }}
                           />
                         )}
                         {itemId && (

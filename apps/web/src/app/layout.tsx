@@ -6,9 +6,25 @@ import "@fontsource-variable/manrope/wght.css";
 import "./globals.css";
 import { Navigation } from "../components/Navigation";
 
+const title = "Crypt — Underground music discovery";
+const description =
+  "Dig for independent artists and releases, follow the evidence, and save what you find.";
+const cover = "/art/after-hours-vinyl.webp";
+
 export const metadata: Metadata = {
-  title: "CRYPT — Underground Music Discovery & Research Platform",
-  description: "Autonomous music research, cryptic identity resolution, and archival preservation.",
+  metadataBase: new URL(
+    `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL || "crypt-review.vercel.app"}`
+  ),
+  title,
+  description,
+  openGraph: {
+    title,
+    description,
+    siteName: "Crypt",
+    type: "website",
+    images: [{ url: cover, alt: "Vinyl record in low light" }],
+  },
+  twitter: { card: "summary_large_image", title, description, images: [cover] },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
