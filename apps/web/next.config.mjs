@@ -1,6 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  distDir: process.env.CRYPT_NEXT_DIST_DIR || ".next",
   transpilePackages: [
     "@crypt/core",
     "@crypt/domain",
