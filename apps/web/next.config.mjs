@@ -1,4 +1,12 @@
+import { realpathSync } from "node:fs";
+import { createRequire } from "node:module";
+import { dirname, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+
+const appDir = fileURLToPath(new URL(".", import.meta.url));
+const require = createRequire(import.meta.url);
+const ffmpegPackageDir = dirname(realpathSync(require.resolve("ffmpeg-static/package.json")));
+const ffmpegBinary = relative(appDir, resolve(ffmpegPackageDir, "ffmpeg"));
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -7,8 +15,8 @@ const nextConfig = {
   outputFileTracingRoot: fileURLToPath(new URL("../../", import.meta.url)),
   serverExternalPackages: ["ffmpeg-static"],
   outputFileTracingIncludes: {
-    "/api/investigations": ["./node_modules/ffmpeg-static/ffmpeg"],
-    "/api/investigations/**": ["./node_modules/ffmpeg-static/ffmpeg"],
+    "/api/investigations": [ffmpegBinary],
+    "/api/investigations/**": [ffmpegBinary],
   },
   transpilePackages: [
     "@crypt/core",
