@@ -269,6 +269,7 @@ const discogsText = z.string().trim().min(1).max(600);
 const discogsNamed = z.object({ id: discogsId, name: discogsText });
 const discogsEdition = z.object({
   title: discogsText,
+  year: z.number().int().nonnegative().optional(),
   labels: z.array(discogsNamed).default([]),
   artists: z.array(discogsNamed).default([]),
 });

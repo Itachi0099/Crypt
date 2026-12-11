@@ -343,7 +343,22 @@ export async function getInvestigation(ownerId: string, id: string) {
       },
     },
   });
-  return job ? (JSON.parse(JSON.stringify(job)) as Serialized<typeof job>) : null;
+  if (!job) return null;
+  const targetCatalog =
+    job.dataOrigin === "real"
+      ? await prisma.catalogNode.findUnique({
+          where: { id: job.targetEntityId },
+          select: {
+            id: true,
+            kind: true,
+            name: true,
+            sourceName: true,
+            sourceUrl: true,
+          },
+        })
+      : null;
+  const view = { ...job, targetCatalog };
+  return JSON.parse(JSON.stringify(view)) as Serialized<typeof view>;
 }
 
 type Serialized<T> = T extends Date

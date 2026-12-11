@@ -1,7 +1,9 @@
 import { demoEntities } from "@crypt/source-adapters";
 import Link from "next/link";
+import { Archive } from "lucide-react";
 import { browserOwner } from "@/lib/browser-owner";
 import { getVault } from "@/lib/vault";
+import { AudioHighlight } from "@/components/AudioHighlight";
 import { DemoBadge } from "@/components/DemoBadge";
 import { evidenceHref } from "@/lib/evidence-link";
 import { ScoreBreakdown } from "@/components/ScoreBreakdown";
@@ -14,8 +16,13 @@ export default async function VaultPage() {
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <h1 className="page-title">Discovery vault</h1>
+      <header className="catalog-page-heading flex flex-wrap items-end justify-between gap-4">
+        <div className="space-y-2">
+          <p className="studio-label">
+            <Archive size={15} aria-hidden="true" /> Saved discoveries
+          </p>
+          <h1 className="page-title">Discovery vault</h1>
+        </div>
         <VaultActions action="create" />
       </header>
       {!collections.length && (
@@ -29,7 +36,7 @@ export default async function VaultPage() {
         </div>
       )}
       {collections.map((collection) => (
-        <section className="panel space-y-4" key={collection.id}>
+        <section className="panel vault-collection space-y-4" key={collection.id}>
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="flex items-center gap-3">
               <h2 className="section-title">{collection.title}</h2>
@@ -51,6 +58,12 @@ export default async function VaultPage() {
                     <bdi>{name ?? "Saved finding"}</bdi>
                   </h3>
                   <p className="text-sm text-zinc-300">{finding.summaryText}</p>
+                  {finding.relationship?.toCatalogNode && (
+                    <AudioHighlight
+                      runId={finding.investigationId}
+                      record={finding.relationship.toCatalogNode}
+                    />
+                  )}
                   <ScoreBreakdown score={finding} />
                   {finding.similarityBasis === "discogs" && (
                     <ul className="space-y-2 text-sm">

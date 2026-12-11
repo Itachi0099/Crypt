@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { apiRequest, describeError } from "@/lib/client-api";
 import type { InvestigationConfig } from "@/lib/investigation-config";
+import { AudioHighlight, canRequestHighlight, type HighlightRecord } from "./AudioHighlight";
 import { DemoBadge } from "./DemoBadge";
 import type { InvestigationView } from "@/lib/investigations";
 
@@ -84,6 +85,21 @@ export function InvestigationPanel({ seedId, runId }: { seedId?: string; runId?:
     }
   }
 
+  const records = new Map<string, HighlightRecord>();
+  for (const { relationship } of job?.findings ?? []) {
+    const record = relationship?.toCatalogNode;
+    if (record && !relationship.isRevoked && record.id !== job?.targetEntityId)
+      records.set(record.id, record);
+  }
+  const music = [...records.values()]
+    .sort(
+      (left, right) =>
+        Number(right.sourceName === "Internet Archive") -
+          Number(left.sourceName === "Internet Archive") ||
+        Number(canRequestHighlight(right)) - Number(canRequestHighlight(left))
+    )
+    .slice(0, 8);
+
   return (
     <div className="space-y-6">
       <header>
@@ -151,6 +167,28 @@ export function InvestigationPanel({ seedId, runId }: { seedId?: string; runId?:
                 </Link>
               </div>
             </section>
+            {job.dataOrigin === "real" && (job.targetCatalog || music.length > 0) && (
+              <section className="panel space-y-4" aria-label="Listen to this excavation">
+                <h2 className="section-title">Listen to this excavation</h2>
+                {job.targetCatalog && (
+                  <AudioHighlight
+                    key={job.targetCatalog.id}
+                    runId={job.id}
+                    record={job.targetCatalog}
+                  />
+                )}
+                {music.length > 0 && (
+                  <ul className="excavation-listen-list">
+                    {music.map((record) => (
+                      <li key={record.id}>
+                        <bdi className="font-semibold">{record.name}</bdi>
+                        <AudioHighlight runId={job.id} record={record} />
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+            )}
             <details className="panel">
               <summary className="cursor-pointer font-medium">Task log</summary>
               <ul className="mt-3 divide-y divide-zinc-800 text-sm">

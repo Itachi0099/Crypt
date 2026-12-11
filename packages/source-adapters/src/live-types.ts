@@ -9,6 +9,11 @@ export interface CatalogLink {
   kind: "artist" | "label";
 }
 
+export interface ListeningLink {
+  service: string;
+  url: string;
+}
+
 export interface LiveResult {
   id: string;
   kind: LiveKind;
@@ -23,6 +28,7 @@ export interface LiveResult {
   archivedReleaseId?: string;
   licenseUrl?: string;
   platformLinks?: PlatformRelationship[];
+  listeningLinks?: ListeningLink[];
 }
 
 export interface ArchiveTrack {

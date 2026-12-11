@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { catalogClient, CatalogError, publicUserAgent, quoteSearch } from "./live-http.js";
 import type { CatalogLink, LiveKind, LiveResult } from "./live-types.js";
+import { listeningLink } from "./listening-links.js";
 import {
   classifyPlatformUrl,
   supportedPlatformRelationship,
@@ -102,6 +103,17 @@ function mapPlatformLinks(
   );
 }
 
+function mapListeningLinks(kind: LiveKind, entries?: unknown[] | null) {
+  if (!entries) return undefined;
+  const links = entries.flatMap((entry) => {
+    const row = outgoingRelation.safeParse(entry);
+    if (!row.success || row.data.ended) return [];
+    const link = listeningLink(kind, row.data.url.resource, row.data.type);
+    return link ? [link] : [];
+  });
+  return [...new Map(links.map((link) => [link.url, link])).values()].slice(0, 12);
+}
+
 function mapResult(kind: LiveKind, entry: unknown): LiveResult | undefined {
   if (kind === "release" || kind === "track") {
     const value = record.safeParse(entry);
@@ -125,6 +137,7 @@ function mapResult(kind: LiveKind, entry: unknown): LiveResult | undefined {
       url: `${endpoint}/${resource(kind)}/${data.id}`,
       credits,
       platformLinks: mapPlatformLinks(kind, data.relations),
+      listeningLinks: mapListeningLinks(kind, data.relations),
       related: [...new Map(related.map((link) => [link.id, link])).values()],
       date: data.date ?? data["first-release-date"] ?? undefined,
       tags: [
@@ -147,6 +160,7 @@ function mapResult(kind: LiveKind, entry: unknown): LiveResult | undefined {
     ].slice(0, 8),
     credits: [],
     platformLinks: mapPlatformLinks(kind, data.relations),
+    listeningLinks: mapListeningLinks(kind, data.relations),
     related: [{ id: data.id, name: data.name, kind }],
   };
 }

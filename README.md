@@ -97,6 +97,18 @@ Choose a release under **Discogs finds** in the graph to inspect the label and
 source records. **Save finding** keeps Crypt’s recorded observation and links
 to the current Discogs pages in the vault.
 
+### Listen to an excavation
+
+Select a recording or release in the graph, investigation, or vault. **Play
+highlight** ranks passages in the first 150 seconds of a supported Archive
+recording and plays up to 15 seconds. It favors sustained sound and rhythmic
+changes and includes the recording and license links. A MusicBrainz or Discogs
+record can use a matching Archive edition when the title and artist agree.
+**Find audio** on catalog releases checks for a highlight and shows linked
+streaming pages or search options when no clip is available. **Open on**
+opens the original catalog record.
+FFmpeg powers highlight analysis and encoding.
+
 ## Run locally
 
 Use Node.js 22, pnpm 9, and PostgreSQL 16.
