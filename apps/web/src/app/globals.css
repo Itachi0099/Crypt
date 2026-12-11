@@ -379,6 +379,6 @@ body {
 .bandcamp-player {
   display: block;
   width: 100%;
-  max-width: 100%;
+  max-width: 700px;
   border: 0;
 }
