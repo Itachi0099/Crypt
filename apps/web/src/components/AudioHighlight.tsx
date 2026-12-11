@@ -245,7 +245,7 @@ export function AudioHighlight({ runId, record }: { runId: string; record: Highl
           className="archive-player"
           src={archivePlayer}
           width="100%"
-          height={300}
+          height={52}
           title={`Internet Archive player for ${record.name}`}
           referrerPolicy="strict-origin-when-cross-origin"
         />
