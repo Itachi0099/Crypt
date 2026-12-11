@@ -3,6 +3,7 @@
 import type { ListeningLink } from "@crypt/source-adapters";
 import { AudioLines, ArrowUpRight, Play, Search } from "lucide-react";
 import { useEffect, useRef, useState, type SyntheticEvent } from "react";
+import { BandcampPlayer } from "./BandcampPlayer";
 
 export interface HighlightRecord {
   id: string;
@@ -44,16 +45,26 @@ function canFindListeningOptions(record: HighlightRecord) {
 
 function ListeningDestinations({ options }: { options: ListeningOptions }) {
   const query = new URLSearchParams({ search_query: options.query });
+  const embeds = options.links.filter(
+    ({ service, url }) =>
+      service === "Bandcamp" && /\/(?:track|album)\//u.test(new URL(url).pathname)
+  );
+  const external = options.links.filter((link) => !embeds.includes(link));
   return (
     <div className="highlight-caption">
-      <p role="status">
-        {options.temporary
-          ? "Some listening sources could not be checked."
-          : "No in-app highlight is available."}
-      </p>
+      {!embeds.length && (
+        <p role="status">
+          {options.temporary
+            ? "Some listening sources could not be checked."
+            : "No in-app highlight is available."}
+        </p>
+      )}
+      {embeds.map(({ url }) => (
+        <BandcampPlayer key={url} url={url} />
+      ))}
       <div className="highlight-actions" aria-label="Listening destinations">
         {options.links.length ? (
-          options.links.map(({ service, url }) => (
+          external.map(({ service, url }) => (
             <a
               key={url}
               className="inline-action highlight-source"
@@ -184,6 +195,8 @@ export function AudioHighlight({ runId, record }: { runId: string; record: Highl
     void event.currentTarget.play().catch(() => {});
   }
 
+  if (record.sourceName === "Bandcamp" && ["Track", "Release"].includes(record.kind))
+    return <BandcampPlayer key={record.sourceUrl} url={record.sourceUrl} />;
   if (!findable) return <CatalogSourceLink record={record} />;
   return (
     <div className="audio-highlight">
