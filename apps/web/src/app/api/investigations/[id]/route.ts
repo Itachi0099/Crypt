@@ -5,6 +5,8 @@ import { apiError, requestJson } from "@/lib/api";
 import { browserOwner } from "@/lib/browser-owner";
 import { controlInvestigation, getInvestigation, runInvestigation } from "@/lib/investigations";
 
+export const maxDuration = 180;
+
 type Context = { params: Promise<{ id: string }> };
 
 export async function GET(_request: Request, { params }: Context) {

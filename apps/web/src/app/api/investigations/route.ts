@@ -8,6 +8,8 @@ import { z } from "zod";
 import { investigationConfig } from "@/lib/investigation-config";
 import { createInvestigation, recentInvestigations, runInvestigation } from "@/lib/investigations";
 
+export const maxDuration = 180;
+
 export async function GET() {
   const owner = await browserOwner();
   return NextResponse.json(owner ? await recentInvestigations(owner) : []);

@@ -1,4 +1,5 @@
 import { execFile } from "node:child_process";
+import bundledFfmpeg from "ffmpeg-static";
 import { analyzeAudio, type AudioFeatures } from "@crypt/ranking";
 import {
   CatalogError,
@@ -19,7 +20,7 @@ function transcode(
 ): Promise<Buffer> {
   return new Promise((resolve, reject) => {
     const subprocess = execFile(
-      process.env.CRYPT_FFMPEG ?? "ffmpeg",
+      process.env.CRYPT_FFMPEG ?? (process.env.VERCEL ? bundledFfmpeg : null) ?? "ffmpeg",
       [
         "-nostdin",
         "-hide_banner",

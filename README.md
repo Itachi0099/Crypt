@@ -109,6 +109,16 @@ streaming pages or search options when no clip is available. **Open on**
 opens the original catalog record.
 FFmpeg powers highlight analysis and encoding.
 
+### Hosted review
+
+The Vercel project uses `apps/web` as its root directory and Node.js 22.
+Use `cd ../.. && pnpm db:generate && pnpm --filter @crypt/web... build`
+as the build command. Provision a separate PostgreSQL database for the review
+environment, set `DATABASE_URL` and `CRYPT_SECURE_COOKIES=true`, then run
+`pnpm db:migrate` and `pnpm db:seed` against that database before the first
+deployment. The hosted build traces its own FFmpeg executable for licensed
+audio analysis and highlights.
+
 ## Run locally
 
 Use Node.js 22, pnpm 9, and PostgreSQL 16.

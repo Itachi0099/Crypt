@@ -8,6 +8,8 @@ import { browserOwner } from "@/lib/browser-owner";
 import { catalogNode } from "@/lib/real-catalog";
 import { renderAudioHighlight } from "@/lib/server-audio";
 
+export const maxDuration = 55;
+
 const uuid = z.string().uuid();
 const listenable = (kind?: string) => kind === "Track" || kind === "Release" || kind === "Artist";
 const rendered = new Map<
