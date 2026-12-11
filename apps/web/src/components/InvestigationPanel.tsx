@@ -99,10 +99,13 @@ export function InvestigationPanel({ seedId, runId }: { seedId?: string; runId?:
         Number(canRequestHighlight(right)) - Number(canRequestHighlight(left))
     )
     .slice(0, 8);
+  const pending = job?.tasks.filter(({ state }) => state === "pending").length ?? 0;
+  const running = job?.tasks.filter(({ state }) => state === "running").length ?? 0;
+  const skipped = job?.tasks.filter(({ state }) => state === "skipped").length ?? 0;
 
   return (
     <div className="space-y-6">
-      <header>
+      <header className="investigation-heading">
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="page-title">{runId ? "Investigation progress" : "New investigation"}</h1>
           {(!runId || job) && <DemoBadge origin={job?.dataOrigin ?? "demo"} />}
@@ -126,17 +129,18 @@ export function InvestigationPanel({ seedId, runId }: { seedId?: string; runId?:
                 </span>
               </div>
               <progress
-                className="w-full accent-emerald-500"
-                value={
-                  job.tasks.filter(({ state }) =>
-                    ["completed", "failed", "skipped"].includes(state)
-                  ).length
-                }
+                className="investigation-progress"
+                aria-label="Tasks processed"
+                value={job.tasks.length - pending - running}
                 max={Math.max(1, job.tasks.length)}
               />
               <p className="muted">
-                {job.completedTasks} completed · {job.failedTasks} failed · {job.tasks.length}{" "}
-                scheduled · {job.findings.length} findings
+                {job.completedTasks} completed
+                {running > 0 && ` · ${running} running`}
+                {pending > 0 && ` · ${pending} pending`}
+                {job.failedTasks > 0 && ` · ${job.failedTasks} failed`}
+                {skipped > 0 && ` · ${skipped} skipped`}
+                {` · ${job.findings.length} ${job.findings.length === 1 ? "finding" : "findings"}`}
               </p>
               {job.state === "awaiting_approval" && (
                 <p className="text-amber-300">

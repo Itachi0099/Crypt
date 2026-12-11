@@ -43,6 +43,12 @@ function canFindListeningOptions(record: HighlightRecord) {
   );
 }
 
+function archivePlayerUrl(record: HighlightRecord) {
+  if (record.sourceName !== "Internet Archive" || !canRequestHighlight(record)) return;
+  const item = /^https:\/\/archive\.org\/details\/([\w][\w.-]{0,119})\/?$/u.exec(record.sourceUrl);
+  if (item) return `https://archive.org/embed/${item[1]}`;
+}
+
 function ListeningDestinations({ options }: { options: ListeningOptions }) {
   const query = new URLSearchParams({ search_query: options.query });
   const embeds = options.links.filter(
@@ -131,11 +137,13 @@ export function AudioHighlight({ runId, record }: { runId: string; record: Highl
   const [busy, setBusy] = useState(false);
   const [options, setOptions] = useState<ListeningOptions>();
   const [notice, setNotice] = useState("");
+  const [archiveOpen, setArchiveOpen] = useState(false);
   const request = useRef<AbortController | null>(null);
   const objectUrl = useRef<string | undefined>(undefined);
   const started = useRef(false);
   const findable = canFindListeningOptions(record);
   const archive = record.sourceName === "Internet Archive";
+  const archivePlayer = archivePlayerUrl(record);
 
   useEffect(
     () => () => {
@@ -201,6 +209,17 @@ export function AudioHighlight({ runId, record }: { runId: string; record: Highl
   return (
     <div className="audio-highlight">
       <div className="highlight-actions">
+        {archivePlayer && (
+          <button
+            type="button"
+            className="highlight-play"
+            aria-expanded={archiveOpen}
+            onClick={() => setArchiveOpen((open) => !open)}
+          >
+            {!archiveOpen && <Play size={14} aria-hidden="true" />}
+            {archiveOpen ? "Close Archive player" : "Play here with Internet Archive"}
+          </button>
+        )}
         {clip ? (
           <span className="studio-label">
             <AudioLines size={15} aria-hidden="true" /> Crypt highlight
@@ -208,29 +227,42 @@ export function AudioHighlight({ runId, record }: { runId: string; record: Highl
         ) : (
           (!options || options.temporary) && (
             <button type="button" className="highlight-play" onClick={load} disabled={busy}>
-              {archive ? (
-                <Play size={14} aria-hidden="true" />
-              ) : (
-                <Search size={14} aria-hidden="true" />
-              )}
+              <Search size={14} aria-hidden="true" />
               {busy
                 ? "Checking audio…"
                 : options?.temporary
                   ? "Check again"
                   : archive
-                    ? "Play highlight"
+                    ? "Find a highlight"
                     : "Find audio"}
             </button>
           )
         )}
         <CatalogSourceLink record={record} />
       </div>
+      {archivePlayer && archiveOpen && (
+        <iframe
+          className="archive-player"
+          src={archivePlayer}
+          width="100%"
+          height={300}
+          title={`Internet Archive player for ${record.name}`}
+          referrerPolicy="strict-origin-when-cross-origin"
+        />
+      )}
       {notice && (
         <p role="status" className="muted text-sm">
           {notice}
         </p>
       )}
-      {options && <ListeningDestinations options={options} />}
+      {options &&
+        (archivePlayer && !options.links.length ? (
+          <p role="status" className="highlight-caption">
+            A short highlight is unavailable. The Archive player can play the original recording.
+          </p>
+        ) : (
+          <ListeningDestinations options={options} />
+        ))}
       {clip && (
         <div className="highlight-player">
           <p className="highlight-title">

@@ -95,3 +95,47 @@ test("ranks eligible Archive recordings against a local reference", async ({ pag
   await expect(ranked.getByRole("listitem")).toHaveCount(2);
   await expect(ranked.getByRole("listitem").first()).toContainText("Low field tape");
 });
+
+test("opens the official Archive player when a release has no short highlight", async ({
+  page,
+}) => {
+  const item = "CWR003ECandCC-YUKONJACKATTACK";
+  const record = {
+    id: "catalog-archive-fixture",
+    name: "Yukon Jack Attack",
+    sourceName: "Internet Archive",
+    sourceUrl: `https://archive.org/details/${item}`,
+    kind: "Release",
+  };
+  await page.route("**/api/investigations/archive-fixture", (route) =>
+    route.fulfill({
+      json: {
+        id: "archive-fixture",
+        title: record.name,
+        state: "completed",
+        dataOrigin: "real",
+        completedTasks: 1,
+        failedTasks: 0,
+        tasks: [{ id: "archive-task", state: "completed", engineName: "Archive", depth: 0 }],
+        findings: [],
+        targetCatalog: record,
+      },
+    })
+  );
+  await page.route("**/api/investigations/archive-fixture/highlight?*", (route) =>
+    route.fulfill({ json: { links: [], query: record.name } })
+  );
+  await page.route(`https://archive.org/embed/${item}`, (route) =>
+    route.fulfill({ contentType: "text/html", body: "<title>Archive player fixture</title>" })
+  );
+  await page.goto("/investigate?run=archive-fixture");
+  await expect(page.getByText("1 completed · 0 findings")).toBeVisible();
+  await page.getByRole("button", { name: "Find a highlight" }).click();
+  await expect(page.getByText("A short highlight is unavailable.", { exact: false })).toBeVisible();
+
+  await page.getByRole("button", { name: "Play here with Internet Archive" }).click();
+  const player = page.locator('iframe[title="Internet Archive player for Yukon Jack Attack"]');
+  await expect(player).toHaveAttribute("src", `https://archive.org/embed/${item}`);
+  await page.getByRole("button", { name: "Close Archive player" }).click();
+  await expect(player).toHaveCount(0);
+});
