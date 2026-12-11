@@ -3,7 +3,7 @@ import { AssertionStatus, DataOrigin } from "@crypt/domain";
 export interface CytoscapeNodeData {
   id: string;
   label: string;
-  type: "Artist" | "Release" | "Label" | "PlatformProfile";
+  type: "Artist" | "Track" | "Alias" | "Release" | "Label" | "PlatformProfile";
   dataOrigin: DataOrigin;
   subLabel?: string;
   metadata?: Record<string, unknown>;

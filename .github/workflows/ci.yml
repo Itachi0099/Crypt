@@ -10,10 +10,24 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     env:
-      NODE_ENV: test
       DATABASE_URL: "postgresql://crypt_user:crypt_password@localhost:5432/crypt_dev?schema=public"
       REDIS_URL: "redis://localhost:6379"
       APP_SECRET: "crypt_super_secret_dev_key_min_32_chars_long"
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: crypt_user
+          POSTGRES_PASSWORD: crypt_password
+          POSTGRES_DB: crypt_dev
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
 
     steps:
       - name: Checkout repository
@@ -44,7 +58,7 @@ jobs:
             ${{ runner.os }}-pnpm-store-
 
       - name: Install dependencies
-        run: pnpm install
+        run: pnpm install --frozen-lockfile
 
       - name: Generate Prisma Client
         run: pnpm exec prisma generate
@@ -60,3 +74,19 @@ jobs:
 
       - name: Run Production Build
         run: pnpm build
+
+      - name: Apply migrations and seed demo catalog
+        run: |
+          pnpm db:migrate
+          pnpm db:seed
+
+      - name: Verify database constraints
+        env:
+          CRYPT_DB_INTEGRATION: "1"
+        run: pnpm --filter @crypt/database exec vitest run src/__tests__/constraints.test.ts
+
+      - name: Install Chromium
+        run: pnpm --filter @crypt/web exec playwright install --with-deps chromium
+
+      - name: Verify the browser workflow
+        run: pnpm test:e2e

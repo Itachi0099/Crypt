@@ -13,3 +13,79 @@ body {
   font-family: ui-sans-serif, system-ui, sans-serif;
   min-height: 100vh;
 }
+
+@layer components {
+  .panel {
+    @apply rounded-xl border border-zinc-800 bg-zinc-900/60 p-5 sm:p-6;
+  }
+  .hero {
+    @apply border-emerald-900/80 px-6 py-10 sm:px-10 sm:py-14;
+    background: radial-gradient(ellipse at top left, #15352c 0%, #101716 45%, #141418 100%);
+  }
+  .panel-link {
+    @apply block transition-colors hover:border-emerald-600 hover:bg-emerald-950/25;
+  }
+  .display-heading {
+    @apply max-w-xl text-5xl font-bold leading-none tracking-tight sm:text-6xl;
+  }
+  .page-title {
+    @apply text-3xl font-semibold tracking-tight sm:text-4xl;
+  }
+  .section-title {
+    @apply text-xl font-semibold tracking-tight;
+  }
+  .section-label {
+    @apply font-mono text-xs font-semibold uppercase tracking-widest text-emerald-300;
+  }
+  .muted {
+    @apply text-zinc-400;
+  }
+  .field {
+    @apply grid gap-1.5 text-sm font-medium text-zinc-300;
+  }
+  .field input,
+  .field select {
+    @apply min-w-0 rounded-md border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-zinc-100;
+  }
+  .button {
+    @apply inline-flex min-h-10 items-center justify-center rounded-md border border-zinc-700 bg-zinc-900 px-3.5 py-2 text-center text-sm font-semibold text-zinc-100 transition-colors hover:border-emerald-600 hover:text-emerald-100 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .button-primary {
+    @apply border-emerald-400 bg-emerald-300 text-emerald-950 hover:border-emerald-200 hover:bg-emerald-200 hover:text-emerald-950;
+  }
+  .button[aria-pressed="true"] {
+    @apply border-emerald-400 text-emerald-300;
+  }
+  .tag {
+    @apply inline-flex items-center gap-1.5 rounded-md border border-zinc-700 bg-zinc-950 px-2 py-1 font-mono text-xs text-zinc-300;
+  }
+  .tag input {
+    @apply accent-emerald-300;
+  }
+  .result-row {
+    @apply flex items-center justify-between gap-3 rounded-md border border-zinc-800 bg-zinc-950 px-4 py-3 hover:border-emerald-700;
+  }
+  .evidence {
+    @apply rounded-md border border-zinc-800 bg-zinc-950/70 p-3 text-sm;
+  }
+  .inline-action {
+    @apply text-emerald-300 underline decoration-emerald-700 underline-offset-4 hover:text-emerald-100;
+  }
+  .detail-table {
+    @apply w-full min-w-max text-left text-sm;
+  }
+  .detail-table th,
+  .detail-table td {
+    @apply border-b border-zinc-800 px-3 py-2 align-top;
+  }
+  .graph-canvas {
+    @apply h-[28rem] w-full rounded-lg border border-zinc-800 bg-[#111519];
+    background-image: radial-gradient(#303639 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+}
+
+:focus-visible {
+  outline: 2px solid #6ee7b7;
+  outline-offset: 3px;
+}

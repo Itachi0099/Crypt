@@ -1,43 +1,46 @@
 import { createHash } from "node:crypto";
 
-/**
- * Sorts object keys recursively to ensure deterministic serialization.
- */
+/** Prepares JSON-compatible data with NFC string values and stable object keys. */
 export function sortKeysRecursively(value: unknown): unknown {
+  if (typeof value === "string") {
+    return value.normalize("NFC");
+  }
   if (value === null || typeof value !== "object") {
     return value;
   }
-
   if (Array.isArray(value)) {
     return value.map(sortKeysRecursively);
   }
 
   const record = value as Record<string, unknown>;
-  const sortedKeys = Object.keys(record).sort();
-  const sortedObj: Record<string, unknown> = {};
+  return Object.fromEntries(
+    Object.keys(record)
+      .sort()
+      .flatMap((key) => {
+        const item = record[key];
+        return item === undefined ? [] : [[key, sortKeysRecursively(item)]];
+      })
+  );
+}
 
-  for (const key of sortedKeys) {
-    const val = record[key];
-    if (val !== undefined) {
-      sortedObj[key] = sortKeysRecursively(val);
-    }
+function serialize(value: unknown): string {
+  if (Array.isArray(value)) {
+    return `[${Array.from(value, serialize).join(",")}]`;
   }
-
-  return sortedObj;
+  if (value !== null && typeof value === "object") {
+    const record = value as Record<string, unknown>;
+    return `{${Object.keys(record)
+      .sort()
+      .map((key) => `${JSON.stringify(key)}:${serialize(record[key])}`)
+      .join(",")}}`;
+  }
+  return JSON.stringify(value) ?? "null";
 }
 
-/**
- * Serializes an object to canonical JSON with sorted keys and normalized strings.
- */
 export function canonicalJson(value: unknown): string {
-  const sorted = sortKeysRecursively(value);
-  return JSON.stringify(sorted);
+  return serialize(sortKeysRecursively(value));
 }
 
-/**
- * Computes a deterministic SHA-256 hash of a canonical JSON payload.
- */
 export function canonicalSha256(value: unknown): string {
-  const jsonStr = canonicalJson(value);
-  return createHash("sha256").update(jsonStr, "utf8").digest("hex");
+  return createHash("sha256").update(canonicalJson(value), "utf8").digest("hex");
 }

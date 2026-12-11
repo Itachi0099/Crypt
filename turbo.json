@@ -15,6 +15,20 @@
       "dependsOn": ["^build"]
     },
     "dev": {
+      "dependsOn": ["^build"],
+      "env": [
+        "DATABASE_URL",
+        "CRYPT_RANKING_CONFIG",
+        "CRYPT_SECURE_COOKIES",
+        "CRYPT_CATALOG_USER_AGENT",
+        "CRYPT_FFMPEG",
+        "CRYPT_DISCOGS_TOKEN",
+        "CRYPT_DISCOGS_CONSUMER_KEY",
+        "CRYPT_DISCOGS_CONSUMER_SECRET",
+        "CRYPT_SOUNDCLOUD_CLIENT_ID",
+        "CRYPT_SOUNDCLOUD_CLIENT_SECRET",
+        "PORT"
+      ],
       "cache": false,
       "persistent": true
     }

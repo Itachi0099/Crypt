@@ -9,7 +9,7 @@ export function DemoBadge({ origin = "demo", className = "" }: DemoBadgeProps) {
   if (origin === "real") {
     return (
       <span
-        aria-label="Verified Real Data"
+        aria-label="Live catalog data"
         className={`inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold uppercase tracking-wider bg-emerald-950/80 text-emerald-400 border border-emerald-800/80 ${className}`}
       >
         REAL

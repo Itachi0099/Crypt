@@ -1,56 +1,76 @@
-import React from "react";
-import { DemoBadge } from "../components/DemoBadge";
+import Link from "next/link";
+import { demoEntities, DEMO_SEED_ID } from "@crypt/source-adapters";
+import { DemoBadge } from "@/components/DemoBadge";
+import { EntitySearch } from "@/components/EntitySearch";
+import { browserOwner } from "@/lib/browser-owner";
+import { recentInvestigations } from "@/lib/investigations";
 
-export default function HomePage() {
+export default async function HomePage() {
+  const owner = await browserOwner();
+  const recent = owner ? await recentInvestigations(owner) : [];
+  const featured = demoEntities.filter(({ id }) => [DEMO_SEED_ID, "flood", "silt"].includes(id));
+
   return (
-    <div className="space-y-8">
-      <div className="border border-zinc-800 bg-zinc-900/40 p-6 rounded-lg space-y-3">
-        <div className="flex items-center justify-between">
-          <h1 className="text-xl font-mono font-bold text-zinc-100 flex items-center space-x-2">
-            <span>EXCAVATION DASHBOARD</span>
-          </h1>
-          <DemoBadge origin="demo" />
-        </div>
-        <p className="text-sm text-zinc-400 font-sans max-w-2xl">
-          Autonomous research terminal for investigating cryptic music identities, underground
-          releases, defunct netlabel archives, and multi-alias producer networks.
-        </p>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="border border-zinc-800 bg-zinc-900/30 p-4 rounded-lg space-y-2">
-          <div className="flex justify-between items-center text-xs font-mono text-zinc-400">
-            <span>RESEARCH ENGINES</span>
-            <span className="text-emerald-400">ONLINE (MOCK)</span>
+    <div className="space-y-10">
+      <section className="hero panel grid gap-7 lg:grid-cols-[1.1fr_1fr] lg:items-center">
+        <div className="space-y-4">
+          <div className="flex items-center gap-3">
+            <span className="section-label">EXCAVATION DASHBOARD</span>
+            <DemoBadge />
           </div>
-          <p className="text-2xl font-mono font-bold text-zinc-100">8 Engines</p>
-          <p className="text-xs text-zinc-500">
-            Identity, Alias, Sound, Label, Scene, Archive, Lost Media, Cross-Platform
+          <h1 className="display-heading">Trace the underground.</h1>
+          <p className="max-w-md text-zinc-300">
+            Follow obscure releases, producer aliases, and independent label catalogs. Inspect the
+            evidence behind each connection.
           </p>
+          <Link href="/discover" className="button button-primary">
+            Search live music catalogs
+          </Link>
         </div>
+        <EntitySearch />
+      </section>
 
-        <div className="border border-zinc-800 bg-zinc-900/30 p-4 rounded-lg space-y-2">
-          <div className="flex justify-between items-center text-xs font-mono text-zinc-400">
-            <span>DISCOVERY RANKING</span>
-            <span className="text-emerald-400">CONFIGURABLE</span>
-          </div>
-          <p className="text-2xl font-mono font-bold text-zinc-100">S = Σ(w·S)</p>
-          <p className="text-xs text-zinc-500">
-            Sound (Ss), Identity (Si), Obscurity (So), Archive (Sa), Scene (Sc)
-          </p>
+      <section className="space-y-4" aria-labelledby="starting-points">
+        <h2 className="section-title" id="starting-points">
+          Starting points
+        </h2>
+        <div className="grid gap-3 sm:grid-cols-3">
+          {featured.map((entity) => (
+            <Link
+              key={entity.id}
+              href={`/investigate?seed=${entity.id}`}
+              className="panel panel-link space-y-2"
+            >
+              <p className="section-label">{entity.type}</p>
+              <h3 className="text-lg font-semibold">
+                <bdi>{entity.name}</bdi>
+              </h3>
+              <p className="muted text-sm">{entity.description}</p>
+            </Link>
+          ))}
         </div>
+      </section>
 
-        <div className="border border-zinc-800 bg-zinc-900/30 p-4 rounded-lg space-y-2">
-          <div className="flex justify-between items-center text-xs font-mono text-zinc-400">
-            <span>RUNNER MODE</span>
-            <span className="text-amber-400 font-mono">IN_PROCESS</span>
+      <section className="space-y-4" aria-labelledby="recent-excavations">
+        <h2 className="section-title" id="recent-excavations">
+          Recent excavations
+        </h2>
+        {recent.length ? (
+          <div className="space-y-2">
+            {recent.map((job) => (
+              <Link key={job.id} href={`/investigate?run=${job.id}`} className="result-row">
+                <bdi>{job.title}</bdi>
+                <span className="tag">
+                  {job.dataOrigin === "real" ? "Live" : "Demo"} · {job.state.replaceAll("_", " ")} ·{" "}
+                  {job.completedTasks} tasks
+                </span>
+              </Link>
+            ))}
           </div>
-          <p className="text-2xl font-mono font-bold text-zinc-100">R0 Core</p>
-          <p className="text-xs text-zinc-500">
-            FSM: queued → running → paused → awaiting_approval → completed
-          </p>
-        </div>
-      </div>
+        ) : (
+          <p className="muted">Start an investigation to build your research history.</p>
+        )}
+      </section>
     </div>
   );
 }

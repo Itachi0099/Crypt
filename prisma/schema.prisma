@@ -71,25 +71,25 @@ enum TaskState {
 }
 
 model Artist {
-  id              String             @id @default(uuid())
-  dataOrigin      DataOrigin         @default(demo)
-  rawName         String
-  nfcName         String
-  caseFoldedKey   String             // NFKC + case-folded (indexed, NOT unique)
-  skeletonKey     String             // UTR #39 + symbol fallback (indexed, NOT unique)
-  bio             String?
-  country         String?
-  foundedYear     Int?
-  createdAt       DateTime           @default(now())
-  updatedAt       DateTime           @updatedAt
+  id            String     @id @default(uuid())
+  dataOrigin    DataOrigin @default(demo)
+  rawName       String
+  nfcName       String
+  caseFoldedKey String // NFKC + case-folded (indexed, NOT unique)
+  skeletonKey   String // UTR #39 + symbol fallback (indexed, NOT unique)
+  bio           String?
+  country       String?
+  foundedYear   Int?
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
 
-  aliases          Alias[]
-  platformProfiles PlatformProfile[]
-  releases         Release[]
-  findings         Finding[]
-  vaultItems       VaultItem[]
-  fromRelationships Relationship[]   @relation("FromArtist")
-  toRelationships   Relationship[]   @relation("ToArtist")
+  aliases           Alias[]
+  platformProfiles  PlatformProfile[]
+  releases          Release[]
+  findings          Finding[]
+  vaultItems        VaultItem[]
+  fromRelationships Relationship[]    @relation("FromArtist")
+  toRelationships   Relationship[]    @relation("ToArtist")
 
   @@index([nfcName])
   @@index([caseFoldedKey])
@@ -98,18 +98,20 @@ model Artist {
 }
 
 model Alias {
-  id              String      @id @default(uuid())
-  artistId        String
-  dataOrigin      DataOrigin  @default(demo)
-  rawName         String
-  nfcName         String
-  caseFoldedKey   String      // NFKC + case-folded (indexed, NOT unique)
-  skeletonKey     String      // UTR #39 + symbol fallback (indexed, NOT unique)
-  contextNote     String?
-  createdAt       DateTime    @default(now())
-  updatedAt       DateTime    @updatedAt
+  id            String     @id @default(uuid())
+  artistId      String
+  dataOrigin    DataOrigin @default(demo)
+  rawName       String
+  nfcName       String
+  caseFoldedKey String // NFKC + case-folded (indexed, NOT unique)
+  skeletonKey   String // UTR #39 + symbol fallback (indexed, NOT unique)
+  contextNote   String?
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
 
-  artist          Artist      @relation(fields: [artistId], references: [id], onDelete: Cascade)
+  artist            Artist         @relation(fields: [artistId], references: [id], onDelete: Cascade)
+  fromRelationships Relationship[] @relation("FromAlias")
+  toRelationships   Relationship[] @relation("ToAlias")
 
   @@index([artistId])
   @@index([caseFoldedKey])
@@ -118,18 +120,18 @@ model Alias {
 }
 
 model Label {
-  id              String      @id @default(uuid())
-  dataOrigin      DataOrigin  @default(demo)
-  rawName         String
-  nfcName         String
-  caseFoldedKey   String      // NFKC + case-folded (indexed, NOT unique)
-  country         String?
-  websiteUrl      String?
-  status          String?     // "active", "defunct", "dormant"
-  createdAt       DateTime    @default(now())
-  updatedAt       DateTime    @updatedAt
+  id            String     @id @default(uuid())
+  dataOrigin    DataOrigin @default(demo)
+  rawName       String
+  nfcName       String
+  caseFoldedKey String // NFKC + case-folded (indexed, NOT unique)
+  country       String?
+  websiteUrl    String?
+  status        String? // "active", "defunct", "dormant"
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
 
-  releases        Release[]
+  releases          Release[]
   fromRelationships Relationship[] @relation("FromLabel")
   toRelationships   Relationship[] @relation("ToLabel")
 
@@ -138,27 +140,27 @@ model Label {
 }
 
 model Release {
-  id              String                 @id @default(uuid())
-  artistId        String
-  labelId         String?
-  dataOrigin      DataOrigin             @default(demo)
-  rawTitle        String
-  nfcTitle        String
-  releaseType     String                 // "album", "ep", "single", "compilation"
-  catalogNumber   String?
-  releaseYear     Int?
-  releaseDate     String?
-  createdAt       DateTime               @default(now())
-  updatedAt       DateTime               @updatedAt
+  id            String     @id @default(uuid())
+  artistId      String
+  labelId       String?
+  dataOrigin    DataOrigin @default(demo)
+  rawTitle      String
+  nfcTitle      String
+  releaseType   String // "album", "ep", "single", "compilation"
+  catalogNumber String?
+  releaseYear   Int?
+  releaseDate   String?
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
 
-  artist          Artist                 @relation(fields: [artistId], references: [id], onDelete: Cascade)
-  label           Label?                 @relation(fields: [labelId], references: [id], onDelete: SetNull)
-  tracks          Track[]
-  availability    AvailabilitySnapshot[]
-  findings        Finding[]
-  vaultItems      VaultItem[]
-  fromRelationships Relationship[]       @relation("FromRelease")
-  toRelationships   Relationship[]       @relation("ToRelease")
+  artist            Artist                 @relation(fields: [artistId], references: [id], onDelete: Cascade)
+  label             Label?                 @relation(fields: [labelId], references: [id], onDelete: SetNull)
+  tracks            Track[]
+  availability      AvailabilitySnapshot[]
+  findings          Finding[]
+  vaultItems        VaultItem[]
+  fromRelationships Relationship[]         @relation("FromRelease")
+  toRelationships   Relationship[]         @relation("ToRelease")
 
   @@index([artistId])
   @@index([labelId])
@@ -166,37 +168,37 @@ model Release {
 }
 
 model Track {
-  id              String      @id @default(uuid())
+  id              String     @id @default(uuid())
   releaseId       String
-  dataOrigin      DataOrigin  @default(demo)
+  dataOrigin      DataOrigin @default(demo)
   rawTitle        String
   nfcTitle        String
   trackNumber     Int?
   durationSeconds Int?
   isrc            String?
-  createdAt       DateTime    @default(now())
-  updatedAt       DateTime    @updatedAt
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
 
-  release         Release     @relation(fields: [releaseId], references: [id], onDelete: Cascade)
+  release Release @relation(fields: [releaseId], references: [id], onDelete: Cascade)
 
   @@index([releaseId])
   @@index([dataOrigin])
 }
 
 model PlatformProfile {
-  id                  String      @id @default(uuid())
+  id                  String     @id @default(uuid())
   artistId            String?
-  dataOrigin          DataOrigin  @default(demo)
-  platform            String      // "bandcamp", "soundcloud", "spotify", "discogs", "musicbrainz"
+  dataOrigin          DataOrigin @default(demo)
+  platform            String // "bandcamp", "soundcloud", "spotify", "discogs", "musicbrainz"
   platformId          String
   profileUrl          String
-  ownershipConfidence Int         @default(100) // 0-100
-  isAmbiguous         Boolean     @default(false)
+  ownershipConfidence Int        @default(100) // 0-100
+  isAmbiguous         Boolean    @default(false)
   metadataJson        Json?
-  createdAt           DateTime    @default(now())
-  updatedAt           DateTime    @updatedAt
+  createdAt           DateTime   @default(now())
+  updatedAt           DateTime   @updatedAt
 
-  artist              Artist?     @relation(fields: [artistId], references: [id], onDelete: SetNull)
+  artist Artist? @relation(fields: [artistId], references: [id], onDelete: SetNull)
 
   @@unique([platform, platformId])
   @@index([artistId])
@@ -205,29 +207,29 @@ model PlatformProfile {
 }
 
 model Source {
-  id               String      @id @default(uuid())
-  dataOrigin       DataOrigin  @default(demo)
-  name             String      // e.g. "Mock MusicBrainz Adapter", "Internet Archive CDX"
+  id               String     @id @default(uuid())
+  dataOrigin       DataOrigin @default(demo)
+  name             String // e.g. "Mock MusicBrainz Adapter", "Internet Archive CDX"
   sourceUri        String
-  reliabilityScore Int         @default(100) // 0-100
-  lastCheckedAt    DateTime    @default(now())
-  createdAt        DateTime    @default(now())
+  reliabilityScore Int        @default(100) // 0-100
+  lastCheckedAt    DateTime   @default(now())
+  createdAt        DateTime   @default(now())
 
-  evidenceRecords  Evidence[]
+  evidenceRecords Evidence[]
 
   @@index([dataOrigin])
 }
 
 model Evidence {
-  id                   String                 @id @default(uuid())
-  sourceId             String
-  dataOrigin           DataOrigin             @default(demo)
-  evidenceType         EvidenceType
-  sourceUri            String
-  rawSnippet           String?
-  confidence           Int                    // 0-100 (CHECK constraint in SQL)
-  observedAt           DateTime               @default(now())
-  retrievedAt          DateTime               @default(now())
+  id           String       @id @default(uuid())
+  sourceId     String
+  dataOrigin   DataOrigin   @default(demo)
+  evidenceType EvidenceType
+  sourceUri    String
+  rawSnippet   String?
+  confidence   Int // 0-100 (CHECK constraint in SQL)
+  observedAt   DateTime     @default(now())
+  retrievedAt  DateTime     @default(now())
 
   source               Source                 @relation(fields: [sourceId], references: [id], onDelete: Cascade)
   relationshipEvidence RelationshipEvidence[]
@@ -237,38 +239,64 @@ model Evidence {
   @@index([dataOrigin])
 }
 
-model Relationship {
-  id               String                 @id @default(uuid())
-  dataOrigin       DataOrigin             @default(demo)
-  
-  // Typed FK endpoints (mutually exclusive via SQL CHECK constraint)
-  fromArtistId     String?
-  fromReleaseId    String?
-  fromLabelId      String?
-  toArtistId       String?
-  toReleaseId      String?
-  toLabelId        String?
-  
-  relationshipType String                 // "ALIAS_OF", "RELEASED_ON", "COLLABORATED_WITH", "MEMBER_OF"
-  assertionStatus  AssertionStatus
-  confidence       Int                    // 0-100 (CHECK constraint in SQL)
-  isReversible     Boolean                @default(true)
-  isRevoked        Boolean                @default(false)
-  createdAt        DateTime               @default(now())
-  updatedAt        DateTime               @updatedAt
+model CatalogNode {
+  id                String         @id
+  dataOrigin        DataOrigin     @default(real)
+  kind              String
+  name              String
+  sourceName        String
+  sourceUrl         String
+  ref               Json
+  tags              String[]       @default([])
+  fromRelationships Relationship[] @relation("FromCatalogNode")
+  toRelationships   Relationship[] @relation("ToCatalogNode")
+}
 
-  fromArtist       Artist?                @relation("FromArtist", fields: [fromArtistId], references: [id], onDelete: Cascade)
-  fromRelease      Release?               @relation("FromRelease", fields: [fromReleaseId], references: [id], onDelete: Cascade)
-  fromLabel        Label?                 @relation("FromLabel", fields: [fromLabelId], references: [id], onDelete: Cascade)
-  toArtist         Artist?                @relation("ToArtist", fields: [toArtistId], references: [id], onDelete: Cascade)
-  toRelease        Release?               @relation("ToRelease", fields: [toReleaseId], references: [id], onDelete: Cascade)
-  toLabel          Label?                 @relation("ToLabel", fields: [toLabelId], references: [id], onDelete: Cascade)
+model Relationship {
+  id         String     @id @default(uuid())
+  dataOrigin DataOrigin @default(demo)
+
+  // Typed FK endpoints (mutually exclusive via SQL CHECK constraint)
+  fromCatalogNodeId String?
+  toCatalogNodeId String?
+  fromAliasId   String?
+  fromArtistId  String?
+  fromReleaseId String?
+  fromLabelId   String?
+  toAliasId     String?
+  toArtistId    String?
+  toReleaseId   String?
+  toLabelId     String?
+
+  relationshipType String // "ALIAS_OF", "RELEASED_ON", "COLLABORATED_WITH", "MEMBER_OF"
+  assertionStatus  AssertionStatus
+  confidence       Int // 0-100 (CHECK constraint in SQL)
+  isReversible     Boolean         @default(true)
+  isRevoked        Boolean         @default(false)
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+
+  fromAlias   Alias?   @relation("FromAlias", fields: [fromAliasId], references: [id], onDelete: Cascade)
+  fromArtist  Artist?  @relation("FromArtist", fields: [fromArtistId], references: [id], onDelete: Cascade)
+  fromRelease Release? @relation("FromRelease", fields: [fromReleaseId], references: [id], onDelete: Cascade)
+  fromLabel   Label?   @relation("FromLabel", fields: [fromLabelId], references: [id], onDelete: Cascade)
+  toAlias     Alias?   @relation("ToAlias", fields: [toAliasId], references: [id], onDelete: Cascade)
+  toArtist    Artist?  @relation("ToArtist", fields: [toArtistId], references: [id], onDelete: Cascade)
+  toRelease   Release? @relation("ToRelease", fields: [toReleaseId], references: [id], onDelete: Cascade)
+  toLabel     Label?   @relation("ToLabel", fields: [toLabelId], references: [id], onDelete: Cascade)
+
+  fromCatalogNode CatalogNode? @relation("FromCatalogNode", fields: [fromCatalogNodeId], references: [id], onDelete: Cascade)
+  toCatalogNode CatalogNode? @relation("ToCatalogNode", fields: [toCatalogNodeId], references: [id], onDelete: Cascade)
 
   relationshipEvidence RelationshipEvidence[]
   reviews              RelationshipReview[]
   findings             Finding[]
 
+  @@index([fromCatalogNodeId])
+  @@index([toCatalogNodeId])
+  @@index([fromAliasId])
   @@index([fromArtistId])
+  @@index([toAliasId])
   @@index([toArtistId])
   @@index([fromReleaseId])
   @@index([toReleaseId])
@@ -286,11 +314,11 @@ model RelationshipReview {
   reviewerType   ReviewerType // system | user
   userId         String?
   action         ReviewAction // created | confirmed | rejected | confidence_updated | revoked
-  confidence     Int          // 0-100 (CHECK constraint in SQL)
+  confidence     Int // 0-100 (CHECK constraint in SQL)
   note           String?
   createdAt      DateTime     @default(now())
 
-  relationship   Relationship @relation(fields: [relationshipId], references: [id], onDelete: Cascade)
+  relationship Relationship @relation(fields: [relationshipId], references: [id], onDelete: Cascade)
 
   @@index([relationshipId])
   @@index([dataOrigin])
@@ -299,11 +327,11 @@ model RelationshipReview {
 model RelationshipEvidence {
   relationshipId String
   evidenceId     String
-  dataOrigin     DataOrigin             @default(demo)
-  attachedAt     DateTime               @default(now())
+  dataOrigin     DataOrigin @default(demo)
+  attachedAt     DateTime   @default(now())
 
-  relationship   Relationship           @relation(fields: [relationshipId], references: [id], onDelete: Cascade)
-  evidence       Evidence               @relation(fields: [evidenceId], references: [id], onDelete: Cascade)
+  relationship Relationship @relation(fields: [relationshipId], references: [id], onDelete: Cascade)
+  evidence     Evidence     @relation(fields: [evidenceId], references: [id], onDelete: Cascade)
 
   @@id([relationshipId, evidenceId])
   @@index([relationshipId])
@@ -312,48 +340,56 @@ model RelationshipEvidence {
 }
 
 model Investigation {
-  id               String                 @id @default(uuid())
-  dataOrigin       DataOrigin             @default(demo)
+  id               String             @id @default(uuid())
+  ownerId          String
+  dataOrigin       DataOrigin         @default(demo)
   title            String
-  state            InvestigationState     @default(queued)
-  autonomyMode     AutonomyMode           @default(fully_autonomous)
+  state            InvestigationState @default(queued)
+  autonomyMode     AutonomyMode       @default(fully_autonomous)
   targetEntityType String
   targetEntityId   String
-  maxDepth         Int                    @default(2)
-  maxTasks         Int                    @default(50)
-  timeoutSeconds   Int                    @default(60)
-  maxRequests      Int                    @default(100)
-  completedTasks   Int                    @default(0)
-  failedTasks      Int                    @default(0)
+  engines          String[]
+  maxDepth         Int                @default(2)
+  maxTasks         Int                @default(50)
+  timeoutSeconds   Int                @default(60)
+  maxRequests      Int                @default(100)
+  completedTasks   Int                @default(0)
+  failedTasks      Int                @default(0)
+  activeSince      DateTime?
+  activeMillis     Int                @default(0)
   startedAt        DateTime?
   finishedAt       DateTime?
-  createdAt        DateTime               @default(now())
-  updatedAt        DateTime               @updatedAt
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
 
-  tasks            InvestigationTask[]
-  findings         Finding[]
+  tasks    InvestigationTask[]
+  findings Finding[]
 
   @@index([state])
+  @@index([ownerId])
   @@index([dataOrigin])
 }
 
 model InvestigationTask {
-  id               String                 @id @default(uuid())
+  id               String     @id @default(uuid())
   investigationId  String
-  dataOrigin       DataOrigin             @default(demo)
-  dedupKey         String                 // SHA256(canonicalJSON(task))
+  dataOrigin       DataOrigin @default(demo)
+  dedupKey         String // SHA256(canonicalJSON(task))
   engineName       String
   targetEntityType String
   targetEntityId   String
   depth            Int
-  state            TaskState              @default(pending)
-  outcome          String?                // AdapterOutcome enum string
+  state            TaskState  @default(pending)
+  outcome          String? // AdapterOutcome enum string
   errorMessage     String?
+  research        Json?
+  leaseUntil      DateTime?
+  leaseToken      String?
   executionTimeMs  Int?
-  createdAt        DateTime               @default(now())
-  updatedAt        DateTime               @updatedAt
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
 
-  investigation    Investigation          @relation(fields: [investigationId], references: [id], onDelete: Cascade)
+  investigation Investigation @relation(fields: [investigationId], references: [id], onDelete: Cascade)
 
   @@unique([investigationId, dedupKey])
   @@index([investigationId, state])
@@ -361,44 +397,48 @@ model InvestigationTask {
 }
 
 model Finding {
-  id                  String                 @id @default(uuid())
+  id                  String     @id @default(uuid())
   investigationId     String
   relationshipId      String?
   discoveredArtistId  String?
   discoveredReleaseId String?
-  dataOrigin          DataOrigin             @default(demo)
+  dataOrigin          DataOrigin @default(demo)
   engineName          String
-  discoveryScore      Float                  // Normalized composite S (0-100)
-  soundSimilarity     Float                  // Ss (0-100)
-  identityUniqueness  Float                  // Si (0-100)
-  obscurity           Float                  // So (0-100)
-  archiveSignificance Float                  // Sa (0-100)
-  connectionRelevance Float                  // Sc (0-100)
-  gatingConfidence    Int                    // Ce (0-100)
+  discoveryScore      Float // Normalized composite S (0-100)
+  soundSimilarity     Float // Ss (0-100)
+  identityUniqueness  Float // Si (0-100)
+  obscurity           Float // So (0-100)
+  archiveSignificance Float // Sa (0-100)
+  connectionRelevance Float // Sc (0-100)
+  similarityBasis    String?
+  gatingConfidence    Int // Ce (0-100)
+  discoveredEntityId  String
+  depth               Int
   summaryText         String
-  createdAt           DateTime               @default(now())
+  createdAt           DateTime   @default(now())
 
-  investigation       Investigation          @relation(fields: [investigationId], references: [id], onDelete: Cascade)
-  relationship        Relationship?          @relation(fields: [relationshipId], references: [id], onDelete: SetNull)
-  discoveredArtist    Artist?                @relation(fields: [discoveredArtistId], references: [id], onDelete: SetNull)
-  discoveredRelease   Release?               @relation(fields: [discoveredReleaseId], references: [id], onDelete: SetNull)
-  vaultItems          VaultItem[]
+  investigation     Investigation @relation(fields: [investigationId], references: [id], onDelete: Cascade)
+  relationship      Relationship? @relation(fields: [relationshipId], references: [id], onDelete: SetNull)
+  discoveredArtist  Artist?       @relation(fields: [discoveredArtistId], references: [id], onDelete: SetNull)
+  discoveredRelease Release?      @relation(fields: [discoveredReleaseId], references: [id], onDelete: SetNull)
+  vaultItems        VaultItem[]
 
+  @@unique([investigationId, relationshipId])
   @@index([investigationId])
   @@index([discoveryScore])
   @@index([dataOrigin])
 }
 
 model AvailabilitySnapshot {
-  id           String                 @id @default(uuid())
+  id           String            @id @default(uuid())
   releaseId    String
-  dataOrigin   DataOrigin             @default(demo)
+  dataOrigin   DataOrigin        @default(demo)
   state        AvailabilityState
   platformUri  String
-  snapshotDate DateTime               @default(now())
+  snapshotDate DateTime          @default(now())
   details      String?
 
-  release      Release                @relation(fields: [releaseId], references: [id], onDelete: Cascade)
+  release Release @relation(fields: [releaseId], references: [id], onDelete: Cascade)
 
   @@index([releaseId])
   @@index([state])
@@ -406,33 +446,39 @@ model AvailabilitySnapshot {
 }
 
 model VaultCollection {
-  id          String                 @id @default(uuid())
-  dataOrigin  DataOrigin             @default(demo)
+  id          String     @id @default(uuid())
+  ownerId     String
+  dataOrigin  DataOrigin @default(demo)
   title       String
   description String?
-  createdAt   DateTime               @default(now())
-  updatedAt   DateTime               @updatedAt
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
 
-  items       VaultItem[]
+  items VaultItem[]
 
+  @@index([ownerId])
   @@index([dataOrigin])
 }
 
 model VaultItem {
-  id           String                 @id @default(uuid())
+  id           String     @id @default(uuid())
   collectionId String
   findingId    String?
   artistId     String?
   releaseId    String?
-  dataOrigin   DataOrigin             @default(demo)
+  dataOrigin   DataOrigin @default(demo)
   notes        String?
-  addedAt      DateTime               @default(now())
+  graphKey      String?
+  graphSnapshot Json?
+  addedAt      DateTime   @default(now())
 
-  collection   VaultCollection        @relation(fields: [collectionId], references: [id], onDelete: Cascade)
-  finding      Finding?               @relation(fields: [findingId], references: [id], onDelete: SetNull)
-  artist       Artist?                @relation(fields: [artistId], references: [id], onDelete: SetNull)
-  release      Release?               @relation(fields: [releaseId], references: [id], onDelete: SetNull)
+  collection VaultCollection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  finding    Finding?        @relation(fields: [findingId], references: [id], onDelete: SetNull)
+  artist     Artist?         @relation(fields: [artistId], references: [id], onDelete: SetNull)
+  release    Release?        @relation(fields: [releaseId], references: [id], onDelete: SetNull)
 
+  @@unique([collectionId, findingId])
+  @@unique([collectionId, graphKey])
   @@index([collectionId])
   @@index([dataOrigin])
 }

@@ -15,6 +15,6 @@ describe("DemoBadge Component", () => {
     render(<DemoBadge origin="real" />);
     const badge = screen.getByText("REAL");
     expect(badge).toBeDefined();
-    expect(badge.getAttribute("aria-label")).toBe("Verified Real Data");
+    expect(badge.getAttribute("aria-label")).toBe("Live catalog data");
   });
 });
