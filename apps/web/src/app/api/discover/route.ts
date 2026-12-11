@@ -1,4 +1,5 @@
-import { CatalogError, searchInternetArchive, searchMusicBrainz } from "@crypt/source-adapters";
+import { searchMusicBrainz } from "@/lib/musicbrainz";
+import { CatalogError, searchInternetArchive } from "@crypt/source-adapters";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { apiError } from "@/lib/api";
@@ -9,19 +10,20 @@ const querySchema = z.object({
   by: z.enum(["artist", "label", "archive-credit"]).optional(),
   id: z.string().uuid().optional(),
   audio: z.literal("1").optional(),
+  source: z.enum(["musicbrainz", "archive"]).optional(),
 });
 
 export async function GET(request: Request) {
   const parsed = querySchema.safeParse(Object.fromEntries(new URL(request.url).searchParams));
   if (!parsed.success) return apiError("Enter a catalog search of 1 to 120 characters.", 400);
-  const { q, kind, by, id, audio } = parsed.data;
+  const { q, kind, by, id, audio, source } = parsed.data;
   if (!q && (kind !== "archive" || !audio))
     return apiError("Enter an artist, release, label, or genre.", 400);
   if (by && by !== "archive-credit" && !id)
     return apiError("An artist or label catalog ID is required.", 400);
 
   const jobs = [];
-  if (kind !== "archive" && by !== "archive-credit") {
+  if (source !== "archive" && kind !== "archive" && by !== "archive-credit") {
     jobs.push({
       name: "MusicBrainz",
       result: searchMusicBrainz({
@@ -31,7 +33,10 @@ export async function GET(request: Request) {
       }),
     });
   }
-  if ((kind === "release" && !by) || kind === "archive" || by === "archive-credit") {
+  if (
+    source !== "musicbrainz" &&
+    ((kind === "release" && !by) || kind === "archive" || by === "archive-credit")
+  ) {
     jobs.push({
       name: "Internet Archive",
       result: searchInternetArchive(q, by === "archive-credit", Boolean(audio)),

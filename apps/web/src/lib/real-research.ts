@@ -1,13 +1,12 @@
+import { searchMusicBrainz, lookupMusicBrainz } from "@/lib/musicbrainz";
 import { toCaseFoldedKey } from "@crypt/core";
 import type { AssertionStatus, EvidenceType } from "@crypt/domain";
 import { compareAudio } from "@crypt/ranking";
 import {
   archiveTracks,
-  lookupMusicBrainz,
   platformRelationship,
   supportedPlatformRelationship,
   searchInternetArchive,
-  searchMusicBrainz,
   type ArchiveTrack,
   type LiveResult,
 } from "@crypt/source-adapters";

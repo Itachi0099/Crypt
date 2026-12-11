@@ -1,8 +1,5 @@
-import {
-  CatalogError,
-  classifyPlatformUrl,
-  lookupMusicBrainzPlatform,
-} from "@crypt/source-adapters";
+import { lookupMusicBrainzPlatform } from "@/lib/musicbrainz";
+import { CatalogError, classifyPlatformUrl } from "@crypt/source-adapters";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { apiError } from "@/lib/api";

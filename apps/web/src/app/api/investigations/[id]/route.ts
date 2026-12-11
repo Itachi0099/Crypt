@@ -14,7 +14,12 @@ export async function GET(_request: Request, { params }: Context) {
   const { id } = await params;
   const job = owner && (await getInvestigation(owner, id));
   if (!job) return apiError("Investigation not found.", 404);
-  if (job.state === "running") after(() => runInvestigation(id));
+  const now = Date.now();
+  const hasWorker = job.tasks.some(
+    ({ state, leaseUntil }) => state === "running" && leaseUntil && Date.parse(leaseUntil) > now
+  );
+  if (job.state === "running" && !hasWorker && now - Date.parse(job.updatedAt) >= 10_000)
+    after(() => runInvestigation(id));
   return NextResponse.json(job);
 }
 

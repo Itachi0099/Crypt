@@ -139,3 +139,65 @@ test("opens the official Archive player when a release has no short highlight", 
   await page.getByRole("button", { name: "Close Archive player" }).click();
   await expect(player).toHaveCount(0);
 });
+
+test("shows Archive results while MusicBrainz is busy and retries only MusicBrainz", async ({
+  page,
+}) => {
+  let archiveRequests = 0;
+  let musicBrainzRequests = 0;
+  let releaseFirstRequest!: () => void;
+  const firstRequest = new Promise<void>((resolve) => {
+    releaseFirstRequest = resolve;
+  });
+
+  await page.route("**/api/discover?*", async (route) => {
+    const source = new URL(route.request().url()).searchParams.get("source");
+    if (source === "archive") {
+      archiveRequests++;
+      return route.fulfill({
+        json: {
+          sources: [
+            {
+              source: "Internet Archive",
+              items: [
+                {
+                  id: "archive-item",
+                  name: "Archive tape",
+                  source: "Internet Archive",
+                  kind: "release",
+                  url: "https://archive.org/details/archive-item",
+                  credits: [],
+                  tags: [],
+                  related: [],
+                },
+              ],
+            },
+          ],
+        },
+      });
+    }
+
+    if (++musicBrainzRequests === 1) {
+      await firstRequest;
+      return route.fulfill({
+        json: { sources: [{ source: "MusicBrainz", items: [], error: "MusicBrainz is busy." }] },
+      });
+    }
+    return route.fulfill({ json: { sources: [{ source: "MusicBrainz", items: [] }] } });
+  });
+
+  try {
+    await page.goto("/discover");
+    await page.getByRole("textbox", { name: "Catalog search" }).fill("Archive tape");
+    await page.getByRole("button", { name: "Search live catalogs" }).click();
+    await expect(page.getByRole("heading", { name: "Archive tape" })).toBeVisible();
+    releaseFirstRequest();
+    await page.getByRole("button", { name: "Retry MusicBrainz" }).click();
+    await expect(page.getByRole("button", { name: "Retry MusicBrainz" })).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: "Archive tape" })).toBeVisible();
+    expect(archiveRequests).toBe(1);
+    expect(musicBrainzRequests).toBe(2);
+  } finally {
+    releaseFirstRequest();
+  }
+});

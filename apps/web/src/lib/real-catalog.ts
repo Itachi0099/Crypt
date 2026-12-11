@@ -1,3 +1,4 @@
+import { lookupMusicBrainz } from "@/lib/musicbrainz";
 import { canonicalSha256, toCaseFoldedKey } from "@crypt/core";
 import {
   archiveIdentifier,
@@ -5,7 +6,6 @@ import {
   archiveTracks,
   CatalogError,
   lookupArchiveRelease,
-  lookupMusicBrainz,
   matchesPlatformEntity,
   quoteSearch,
   type ArchiveTrack,

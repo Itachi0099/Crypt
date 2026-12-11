@@ -9,6 +9,7 @@ import {
 } from "./platform-links.js";
 
 const request = catalogClient("MusicBrainz", 1100, publicUserAgent);
+type CatalogRequest = typeof request;
 const endpoint = "https://musicbrainz.org";
 const stringId = z.string().uuid();
 const named = z.object({ id: stringId, name: z.string().min(1) });
@@ -55,7 +56,7 @@ function remember(record: LiveResult) {
   return record;
 }
 
-async function readRecord(url: URL, retry: boolean): Promise<unknown> {
+async function readRecord(url: URL, retry: boolean, request: CatalogRequest): Promise<unknown> {
   try {
     return await request(url);
   } catch (error) {
@@ -165,12 +166,15 @@ function mapResult(kind: LiveKind, entry: unknown): LiveResult | undefined {
   };
 }
 
-export async function searchMusicBrainz(input: {
-  query: string;
-  kind: LiveKind;
-  retry?: boolean;
-  related?: { id: string; kind: "artist" | "label" | "track"; name: string };
-}): Promise<LiveResult[]> {
+export async function searchMusicBrainz(
+  input: {
+    query: string;
+    kind: LiveKind;
+    retry?: boolean;
+    related?: { id: string; kind: "artist" | "label" | "track"; name: string };
+  },
+  send: CatalogRequest = request
+): Promise<LiveResult[]> {
   const kind = input.related ? "release" : input.kind;
   const url = urlFor(kind);
   url.searchParams.set("limit", "18");
@@ -184,7 +188,7 @@ export async function searchMusicBrainz(input: {
     url.searchParams.set("query", expression);
   }
 
-  const parsed = results.safeParse(await readRecord(url, Boolean(input.retry)));
+  const parsed = results.safeParse(await readRecord(url, Boolean(input.retry), send));
   const entries = parsed.success ? parsed.data[names[kind]] : undefined;
   if (!entries) throw new CatalogError(502, "MusicBrainz returned an unexpected catalog response.");
   return entries.flatMap((entry) => {
@@ -193,7 +197,11 @@ export async function searchMusicBrainz(input: {
   });
 }
 
-export async function lookupMusicBrainz(kind: LiveKind, id: string): Promise<LiveResult> {
+export async function lookupMusicBrainz(
+  kind: LiveKind,
+  id: string,
+  send: CatalogRequest = request
+): Promise<LiveResult> {
   const url = urlFor(kind, id);
   const includes =
     kind === "release"
@@ -203,7 +211,7 @@ export async function lookupMusicBrainz(kind: LiveKind, id: string): Promise<Liv
         : "tags+url-rels";
   url.searchParams.set("inc", includes);
   try {
-    const result = mapResult(kind, await readRecord(url, true));
+    const result = mapResult(kind, await readRecord(url, true, send));
     if (!result) throw new CatalogError(502, "MusicBrainz returned an unexpected catalog record.");
     return remember(result);
   } catch (error) {
@@ -237,7 +245,10 @@ const incomingResponse = z.union([
   z.object({ "url-list": z.array(incomingSource) }),
 ]);
 
-export async function lookupMusicBrainzPlatform(input: string): Promise<LiveResult[]> {
+export async function lookupMusicBrainzPlatform(
+  input: string,
+  send: CatalogRequest = request
+): Promise<LiveResult[]> {
   const target = classifyPlatformUrl(input);
   if (!target)
     throw new CatalogError(400, "Enter a public Bandcamp, SoundCloud, or Discogs page URL.");
@@ -255,7 +266,7 @@ export async function lookupMusicBrainzPlatform(input: string): Promise<LiveResu
   for (const resourceUrl of variants) url.searchParams.append("resource", resourceUrl);
   let raw: unknown;
   try {
-    raw = await readRecord(url, true);
+    raw = await readRecord(url, true, send);
   } catch (error) {
     if (error instanceof CatalogError && error.status === 404) return [];
     throw error;

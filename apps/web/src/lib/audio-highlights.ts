@@ -1,9 +1,9 @@
+import { lookupMusicBrainz } from "@/lib/musicbrainz";
 import { toCaseFoldedKey } from "@crypt/core";
 import {
   archiveTracks,
   CatalogError,
   classifyPlatformUrl,
-  lookupMusicBrainz,
   searchInternetArchive,
   type ArchiveTrack,
   type ListeningLink,

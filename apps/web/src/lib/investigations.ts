@@ -316,6 +316,7 @@ export async function getInvestigation(ownerId: string, id: string) {
       targetEntityId: true,
       targetEntityType: true,
       state: true,
+      updatedAt: true,
       maxTasks: true,
       maxRequests: true,
       maxDepth: true,
@@ -333,6 +334,7 @@ export async function getInvestigation(ownerId: string, id: string) {
           state: true,
           outcome: true,
           errorMessage: true,
+          leaseUntil: true,
         },
       },
       findings: {

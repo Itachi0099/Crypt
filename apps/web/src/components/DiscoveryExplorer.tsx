@@ -17,7 +17,13 @@ type Query = {
   id?: string;
   audio?: boolean;
 };
-type SourceResults = { source: string; items: LiveResult[]; error?: string };
+const sourceNames = { musicbrainz: "MusicBrainz", archive: "Internet Archive" } as const;
+type CatalogSource = keyof typeof sourceNames;
+type SourceResults = {
+  source: (typeof sourceNames)[CatalogSource];
+  items: LiveResult[];
+  error?: string;
+};
 type TrackList = { tracks?: ArchiveTrack[]; error?: string };
 
 export function DiscoveryExplorer({ platformUrl }: { platformUrl?: string }) {
@@ -40,34 +46,51 @@ export function DiscoveryExplorer({ platformUrl }: { platformUrl?: string }) {
 
   useEffect(() => () => currentSearch.current?.abort(), []);
 
-  async function search(input: Query) {
+  async function search(input: Query, retrySource?: CatalogSource) {
     currentSearch.current?.abort();
     const controller = new AbortController();
     currentSearch.current = controller;
     setLoading(true);
     setLoadError("");
-    setSources([]);
+    if (!retrySource) setSources([]);
     setCurrent(input);
     const params = new URLSearchParams({ q: input.q, kind: input.kind });
     if (input.by) params.set("by", input.by);
     if (input.id) params.set("id", input.id);
     if (input.audio) params.set("audio", "1");
-    try {
-      setSources(
-        (
-          await apiRequest<{ sources: SourceResults[] }>(
-            `/api/discover?${params}`,
+    const selected: CatalogSource[] = retrySource
+      ? [retrySource]
+      : input.kind === "archive" || input.by === "archive-credit"
+        ? ["archive"]
+        : input.kind === "release" && !input.by
+          ? ["musicbrainz", "archive"]
+          : ["musicbrainz"];
+
+    await Promise.all(
+      selected.map(async (source) => {
+        const name = sourceNames[source];
+        const query = new URLSearchParams(params);
+        query.set("source", source);
+        let result: SourceResults;
+        try {
+          const data = await apiRequest<{ sources: SourceResults[] }>(
+            `/api/discover?${query}`,
             "GET",
             undefined,
             controller.signal
-          )
-        ).sources
-      );
-    } catch (error) {
-      if (!controller.signal.aborted) setLoadError(describeError(error));
-    } finally {
-      if (!controller.signal.aborted) setLoading(false);
-    }
+          );
+          result = data.sources.find(({ source }) => source === name) ?? {
+            source: name,
+            items: [],
+          };
+        } catch (error) {
+          result = { source: name, items: [], error: describeError(error) };
+        }
+        if (!controller.signal.aborted)
+          setSources((previous) => [...previous.filter(({ source }) => source !== name), result]);
+      })
+    );
+    if (!controller.signal.aborted) setLoading(false);
   }
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -286,7 +309,23 @@ export function DiscoveryExplorer({ platformUrl }: { platformUrl?: string }) {
             {sources.map(({ source, items, error }) => (
               <section key={source} className="catalog-results space-y-3">
                 <h2 className="section-title">{source}</h2>
-                {error && <p className="text-sm text-amber-300">{error}</p>}
+                {error && (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="text-sm text-amber-300">{error}</p>
+                    {current && (
+                      <button
+                        type="button"
+                        className="button"
+                        disabled={loading}
+                        onClick={() =>
+                          void search(current, source === "MusicBrainz" ? "musicbrainz" : "archive")
+                        }
+                      >
+                        Retry {source}
+                      </button>
+                    )}
+                  </div>
+                )}
                 {!error && !items.length && (
                   <p className="muted text-sm">No matches in this source.</p>
                 )}

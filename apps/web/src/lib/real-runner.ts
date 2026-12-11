@@ -381,8 +381,7 @@ async function finish(
 
 export async function advanceRealInvestigation(id: string) {
   const worker = await claimTask(id);
-  if (worker.type === "stop") return false;
-  if (worker.type === "wait") return true;
+  if (worker.type !== "claimed") return false;
   let result: RealResult | undefined;
   let error: unknown;
   let matched = false;

@@ -32,6 +32,7 @@ export function InvestigationPanel({
     if (!runId) return;
     const controller = new AbortController();
     let timer: ReturnType<typeof setTimeout> | undefined;
+    let failures = 0;
 
     async function refresh() {
       try {
@@ -41,13 +42,17 @@ export function InvestigationPanel({
           undefined,
           controller.signal
         );
+        if (controller.signal.aborted) return;
+        failures = 0;
         setJob(current);
         setError("");
         if (["queued", "running", "paused", "awaiting_approval"].includes(current.state)) {
-          timer = setTimeout(refresh, 600);
+          timer = setTimeout(refresh, 2_000);
         }
       } catch (error) {
-        if (!controller.signal.aborted) setError(describeError(error));
+        if (controller.signal.aborted) return;
+        setError(describeError(error));
+        if (++failures <= 3) timer = setTimeout(refresh, 2_000 * failures);
       }
     }
 

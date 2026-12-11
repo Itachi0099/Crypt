@@ -482,3 +482,19 @@ model VaultItem {
   @@index([collectionId])
   @@index([dataOrigin])
 }
+
+model CatalogRequestGate {
+  source     String   @id
+  token      String?
+  leaseUntil DateTime @default(dbgenerated("'-infinity'::timestamp with time zone")) @db.Timestamptz
+  nextAt     DateTime @default(dbgenerated("'-infinity'::timestamp with time zone")) @db.Timestamptz
+}
+
+model CatalogResponse {
+  key        String   @id
+  data       Json
+  freshUntil DateTime @db.Timestamptz
+  expiresAt  DateTime @db.Timestamptz
+
+  @@index([expiresAt])
+}
