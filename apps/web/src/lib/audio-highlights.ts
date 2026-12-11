@@ -1,4 +1,4 @@
-import { lookupMusicBrainz } from "@/lib/musicbrainz";
+import { lookupMusicBrainz } from "./musicbrainz";
 import { toCaseFoldedKey } from "@crypt/core";
 import {
   archiveTracks,

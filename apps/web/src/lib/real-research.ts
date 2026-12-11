@@ -1,4 +1,4 @@
-import { searchMusicBrainz, lookupMusicBrainz } from "@/lib/musicbrainz";
+import { searchMusicBrainz, lookupMusicBrainz } from "./musicbrainz";
 import { toCaseFoldedKey } from "@crypt/core";
 import type { AssertionStatus, EvidenceType } from "@crypt/domain";
 import { compareAudio } from "@crypt/ranking";

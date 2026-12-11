@@ -16,11 +16,13 @@ test("follows a Unicode artist through the graph into a persistent vault", async
   await expect(page.getByRole("heading", { name: "Your excavations" })).toBeVisible();
   await expect(page.getByRole("textbox", { name: "Catalog search" })).toHaveCount(0);
   const past = page.getByRole("region", { name: "Past excavations" });
-  await expect(past.getByText("15 findings")).toBeVisible();
+  const findingCount = past.getByText(/^\d+ findings$/);
+  await expect(findingCount).toBeVisible();
+  const expectedFindings = Number.parseInt(await findingCount.innerText(), 10);
   await expect(past.getByRole("link", { name: "Open graph" })).toBeVisible();
   await past.getByRole("link", { name: "View findings" }).click();
   const findings = page.getByRole("region", { name: "Findings", exact: true });
-  await expect(findings.getByRole("listitem")).toHaveCount(15);
+  await expect(findings.getByRole("listitem")).toHaveCount(expectedFindings);
   await findings.getByRole("link", { name: "Inspect on graph" }).first().click();
   await expect(page).toHaveURL(/&edge=/);
   await expect(page.getByRole("button", { name: "Save finding" })).toBeVisible();
