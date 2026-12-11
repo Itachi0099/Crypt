@@ -12,6 +12,19 @@ test("follows a Unicode artist through the graph into a persistent vault", async
   await expect(page.getByRole("status").filter({ hasText: "completed" })).toBeVisible({
     timeout: 30_000,
   });
+  await page.getByRole("link", { name: "All excavations" }).click();
+  await expect(page.getByRole("heading", { name: "Your excavations" })).toBeVisible();
+  await expect(page.getByRole("textbox", { name: "Catalog search" })).toHaveCount(0);
+  const past = page.getByRole("region", { name: "Past excavations" });
+  await expect(past.getByText("15 findings")).toBeVisible();
+  await expect(past.getByRole("link", { name: "Open graph" })).toBeVisible();
+  await past.getByRole("link", { name: "View findings" }).click();
+  const findings = page.getByRole("region", { name: "Findings", exact: true });
+  await expect(findings.getByRole("listitem")).toHaveCount(15);
+  await findings.getByRole("link", { name: "Inspect on graph" }).first().click();
+  await expect(page).toHaveURL(/&edge=/);
+  await expect(page.getByRole("button", { name: "Save finding" })).toBeVisible();
+  await page.goBack();
   await page.getByRole("link", { name: "Open discovery graph" }).click();
   await expect(page.locator(".graph-canvas canvas").first()).toBeAttached();
   await page.getByRole("button", { name: "Table", exact: true }).click();
@@ -56,6 +69,10 @@ test("waits for approval before expanding and can cancel", async ({ page, reques
   });
   const id = new URL(page.url()).searchParams.get("run");
   expect((await request.get(`/api/investigations/${id}`)).status()).toBe(404);
+  await page.getByRole("link", { name: "All excavations" }).click();
+  const active = page.getByRole("region", { name: "Active excavations" });
+  await expect(active.getByText("awaiting approval", { exact: true })).toBeVisible();
+  await active.getByRole("article").getByRole("heading", { level: 3 }).getByRole("link").click();
   await page.getByRole("button", { name: "Cancel", exact: true }).click();
   await expect(page.getByRole("status").filter({ hasText: "cancelled" })).toBeVisible();
 });

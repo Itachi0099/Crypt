@@ -9,9 +9,9 @@ import { getInvestigation, recentInvestigations } from "@/lib/investigations";
 export default async function GraphPage({
   searchParams,
 }: {
-  searchParams: Promise<{ run?: string }>;
+  searchParams: Promise<{ run?: string; edge?: string }>;
 }) {
-  const { run } = await searchParams;
+  const { run, edge } = await searchParams;
   const owner = await browserOwner();
   if (!run) {
     const recent = owner ? await recentInvestigations(owner) : [];
@@ -28,7 +28,7 @@ export default async function GraphPage({
             </Link>
           ))
         ) : (
-          <Link className="button button-primary" href="/investigate">
+          <Link className="button button-primary" href="/discover">
             Start an investigation
           </Link>
         )}
@@ -41,10 +41,12 @@ export default async function GraphPage({
   const graph = investigationGraph(job);
   return (
     <DiscoveryGraph
+      key={`${job.id}:${edge ?? ""}`}
       title={job.title}
       origin={job.dataOrigin}
       jobId={job.id}
       state={job.state}
+      focusedEdge={edge}
       findings={job.findings}
       {...graph}
     />

@@ -63,6 +63,7 @@ export function DiscoveryGraph({
   elements,
   rows,
   findings,
+  focusedEdge,
 }: {
   title: string;
   origin: "demo" | "real";
@@ -71,11 +72,14 @@ export function DiscoveryGraph({
   elements: CytoscapeElement[];
   rows: AccessibleRelationshipRow[];
   findings: Finding[];
+  focusedEdge?: string;
 }) {
   const router = useRouter();
   const [view, setView] = useState<"graph" | "table">("graph");
   const [filter, setFilter] = useState("all");
   const [selection, setSelection] = useState<Selection | undefined>(() => {
+    if (focusedEdge && rows.some(({ relationshipId }) => relationshipId === focusedEdge))
+      return { type: "edge", id: focusedEdge };
     const lead = findings.reduce<Finding | undefined>(
       (best, entry) =>
         entry.similarityBasis === "discogs" &&

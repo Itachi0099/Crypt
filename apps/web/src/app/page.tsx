@@ -77,7 +77,7 @@ export default async function HomePage() {
               </p>
               <h2 id="recent-excavations">Recent excavations</h2>
             </div>
-            <Link className="studio-link" href="/graph">
+            <Link className="studio-link" href="/investigate">
               All runs <ArrowUpRight size={14} aria-hidden="true" />
             </Link>
           </div>

@@ -2,7 +2,7 @@
 
 import type { ArchiveTrack, CatalogLink, LiveKind, LiveResult } from "@crypt/source-adapters";
 import { Search, Radio } from "lucide-react";
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { AudioInput } from "@/lib/browser-audio";
 import { apiRequest, describeError } from "@/lib/client-api";
 import { PlatformLookup } from "./PlatformLookup";
@@ -20,15 +20,7 @@ type Query = {
 type SourceResults = { source: string; items: LiveResult[]; error?: string };
 type TrackList = { tracks?: ArchiveTrack[]; error?: string };
 
-export function DiscoveryExplorer({
-  platformUrl,
-  investigation = false,
-  headerAction,
-}: {
-  platformUrl?: string;
-  investigation?: boolean;
-  headerAction?: ReactNode;
-}) {
+export function DiscoveryExplorer({ platformUrl }: { platformUrl?: string }) {
   const [query, setQuery] = useState("");
   const [kind, setKind] = useState<SearchKind>("release");
   const [audioOnly, setAudioOnly] = useState(false);
@@ -184,16 +176,12 @@ export function DiscoveryExplorer({
           <p className="studio-label">
             <Radio size={15} aria-hidden="true" /> Live catalogs
           </p>
-          <h1 className="page-title">
-            {investigation ? "Start an excavation" : "Discover underground music"}
-          </h1>
+          <h1 className="page-title">Discover underground music</h1>
           <p className="muted">
-            {investigation
-              ? "Find an artist, track, or release, then choose a result to begin."
-              : "Search artists, releases, and labels. Follow catalog connections or compare recordings by sound."}
+            Search artists, releases, and labels. Follow catalog connections or compare recordings
+            by sound.
           </p>
         </div>
-        {headerAction}
       </header>
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_350px] xl:items-start">
         <div className="min-w-0 space-y-4">

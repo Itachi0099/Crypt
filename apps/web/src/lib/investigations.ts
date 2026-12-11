@@ -377,4 +377,51 @@ export async function recentInvestigations(ownerId: string) {
   });
 }
 
+const activeExcavationStates = ["queued", "running", "paused", "awaiting_approval"] as const;
+const visibleFinding = {
+  relationship: { is: { isRevoked: false } },
+} satisfies Prisma.FindingWhereInput;
+const excavationSummary = {
+  id: true,
+  title: true,
+  state: true,
+  dataOrigin: true,
+  createdAt: true,
+  finishedAt: true,
+  _count: { select: { findings: { where: visibleFinding } } },
+  findings: {
+    where: visibleFinding,
+    orderBy: [{ discoveryScore: "desc" }, { id: "asc" }],
+    take: 2,
+    select: { id: true, summaryText: true, relationshipId: true },
+  },
+} satisfies Prisma.InvestigationSelect;
+
+export type ExcavationSummary = Prisma.InvestigationGetPayload<{
+  select: typeof excavationSummary;
+}>;
+
+export async function excavationWorkspace(ownerId: string, historyPage: number) {
+  const pageSize = 8;
+  const orderBy = [
+    { createdAt: "desc" },
+    { id: "desc" },
+  ] satisfies Prisma.InvestigationOrderByWithRelationInput[];
+  const [active, past] = await Promise.all([
+    prisma.investigation.findMany({
+      where: { ownerId, state: { in: [...activeExcavationStates] } },
+      orderBy,
+      select: excavationSummary,
+    }),
+    prisma.investigation.findMany({
+      where: { ownerId, state: { notIn: [...activeExcavationStates] } },
+      orderBy,
+      skip: (historyPage - 1) * pageSize,
+      take: pageSize + 1,
+      select: excavationSummary,
+    }),
+  ]);
+  return { active, past: past.slice(0, pageSize), hasOlder: past.length > pageSize };
+}
+
 export { includedRelationship };

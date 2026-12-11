@@ -1,0 +1,171 @@
+.excavation-workspace {
+  display: grid;
+  gap: clamp(1.4rem, 3vw, 2.4rem);
+  padding-block: clamp(1.1rem, 3vw, 2.5rem);
+}
+
+.excavation-workspace-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.2rem 2rem;
+  align-items: end;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--studio-line);
+  padding-bottom: clamp(1.2rem, 3vw, 2rem);
+}
+
+.excavation-workspace-header h1 {
+  line-height: 1.08;
+}
+
+.excavation-workspace-header p {
+  margin-top: 0.65rem;
+}
+
+.excavation-workspace-columns {
+  display: grid;
+  gap: clamp(1.8rem, 4vw, 3rem);
+  align-items: start;
+}
+
+@media (min-width: 920px) {
+  .excavation-workspace-columns {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  }
+}
+
+.excavation-column h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-bottom: 0.9rem;
+  font: 400 1.8rem/1.1 var(--studio-display);
+}
+
+.excavation-column h2 svg {
+  flex-shrink: 0;
+  color: var(--studio-accent);
+}
+
+.excavation-cards {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.excavation-card {
+  min-width: 0;
+  border: 1px solid var(--studio-line);
+  background: var(--studio-panel);
+}
+
+.excavation-column-active .excavation-card {
+  border-inline-start: 2px solid var(--studio-accent);
+}
+
+.excavation-card article {
+  padding: clamp(0.85rem, 2vw, 1.25rem);
+}
+
+.excavation-card h3 {
+  margin-block: 0.45rem 0.7rem;
+  font: 400 clamp(1.35rem, 2.3vw, 1.8rem)/1.1 var(--studio-display);
+  overflow-wrap: anywhere;
+}
+
+.excavation-card h3 a:hover {
+  color: var(--studio-accent);
+}
+
+.excavation-card-meta,
+.excavation-card-actions,
+.excavation-history-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1rem;
+}
+
+.excavation-card-meta {
+  color: var(--studio-muted);
+  font-size: 0.73rem;
+}
+
+.excavation-state {
+  color: var(--studio-text);
+  text-transform: capitalize;
+  font-weight: 700;
+}
+
+.excavation-state:is([data-state="running"], [data-state="awaiting_approval"]) {
+  color: var(--studio-accent);
+}
+
+.excavation-card-findings {
+  margin-block: 0.8rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--studio-line);
+  color: var(--studio-muted);
+  font-size: 0.8rem;
+}
+
+.excavation-card-findings > span {
+  color: var(--studio-text);
+  font-weight: 680;
+}
+
+.excavation-card-findings ul {
+  display: grid;
+  gap: 0.35rem;
+  margin-top: 0.4rem;
+}
+
+.excavation-card-findings li {
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+
+.excavation-card-actions a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.8rem;
+}
+
+.excavation-empty {
+  padding: 1.1rem;
+  border: 1px solid var(--studio-line);
+  color: var(--studio-muted);
+}
+
+.excavation-history-nav {
+  margin-top: 1rem;
+}
+
+.excavation-demo-link {
+  justify-self: start;
+  font-size: 0.8rem;
+}
+
+.excavation-back {
+  display: inline-block;
+  margin-bottom: 0.7rem;
+  font-size: 0.8rem;
+}
+
+.excavation-detail-findings li {
+  display: grid;
+  gap: 0.4rem 1.4rem;
+  padding-block: 0.8rem;
+  border-top: 1px solid var(--studio-line);
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 640px) {
+  .excavation-detail-findings li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+  }
+}

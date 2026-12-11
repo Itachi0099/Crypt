@@ -10,13 +10,21 @@ import { AudioHighlight, canRequestHighlight, type HighlightRecord } from "./Aud
 import { DemoBadge } from "./DemoBadge";
 import type { InvestigationView } from "@/lib/investigations";
 
-export function InvestigationPanel({ seedId, runId }: { seedId?: string; runId?: string }) {
+export function InvestigationPanel({
+  seedId,
+  runId,
+  initialJob,
+}: {
+  seedId?: string;
+  runId?: string;
+  initialJob?: InvestigationView;
+}) {
   const router = useRouter();
   const [target, setTarget] = useState(
     demoEntities.some(({ id }) => id === seedId) ? seedId! : DEMO_SEED_ID
   );
   const [engines, setEngines] = useState<DemoEngine[]>([...DEMO_ENGINES]);
-  const [job, setJob] = useState<InvestigationView>();
+  const [job, setJob] = useState(initialJob);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -102,10 +110,15 @@ export function InvestigationPanel({ seedId, runId }: { seedId?: string; runId?:
   const pending = job?.tasks.filter(({ state }) => state === "pending").length ?? 0;
   const running = job?.tasks.filter(({ state }) => state === "running").length ?? 0;
   const skipped = job?.tasks.filter(({ state }) => state === "skipped").length ?? 0;
+  const findings =
+    job?.findings.filter(({ relationship }) => relationship && !relationship.isRevoked) ?? [];
 
   return (
     <div className="space-y-6">
       <header className="investigation-heading">
+        <Link href="/investigate" className="inline-action excavation-back">
+          All excavations
+        </Link>
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="page-title">{runId ? "Investigation progress" : "New investigation"}</h1>
           {(!runId || job) && <DemoBadge origin={job?.dataOrigin ?? "demo"} />}
@@ -140,7 +153,7 @@ export function InvestigationPanel({ seedId, runId }: { seedId?: string; runId?:
                 {pending > 0 && ` · ${pending} pending`}
                 {job.failedTasks > 0 && ` · ${job.failedTasks} failed`}
                 {skipped > 0 && ` · ${skipped} skipped`}
-                {` · ${job.findings.length} ${job.findings.length === 1 ? "finding" : "findings"}`}
+                {` · ${findings.length} ${findings.length === 1 ? "finding" : "findings"}`}
               </p>
               {job.state === "awaiting_approval" && (
                 <p className="text-amber-300">
@@ -166,7 +179,7 @@ export function InvestigationPanel({ seedId, runId }: { seedId?: string; runId?:
                 <Link className="button button-primary" href={`/graph?run=${job.id}`}>
                   Open discovery graph
                 </Link>
-                <Link className="button" href="/investigate">
+                <Link className="button" href="/discover">
                   New investigation
                 </Link>
               </div>
@@ -193,6 +206,35 @@ export function InvestigationPanel({ seedId, runId }: { seedId?: string; runId?:
                 )}
               </section>
             )}
+            <section id="findings" className="panel space-y-4" aria-labelledby="findings-title">
+              <h2 className="section-title" id="findings-title">
+                Findings
+              </h2>
+              {findings.length ? (
+                <ul className="excavation-detail-findings">
+                  {findings.map(({ id, summaryText, relationshipId, relationship }) => (
+                    <li key={id}>
+                      <div className="space-y-1">
+                        <p>
+                          <bdi>{summaryText}</bdi>
+                        </p>
+                        <p className="muted text-xs">
+                          {relationship?.assertionStatus} · {relationship?.confidence}% confidence
+                        </p>
+                      </div>
+                      <Link
+                        className="inline-action"
+                        href={`/graph?run=${job.id}&edge=${relationshipId}`}
+                      >
+                        Inspect on graph
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="muted">No findings yet.</p>
+              )}
+            </section>
             <details className="panel">
               <summary className="cursor-pointer font-medium">Task log</summary>
               <ul className="mt-3 divide-y divide-zinc-800 text-sm">
