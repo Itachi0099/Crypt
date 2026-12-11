@@ -22,7 +22,13 @@ type PlatformResults = {
 
 const names = { discogs: "Discogs", soundcloud: "SoundCloud" } as const;
 
-export function ExcavationPlatformMatches({ jobId }: { jobId: string }) {
+export function ExcavationPlatformMatches({
+  jobId,
+  compact = false,
+}: {
+  jobId: string;
+  compact?: boolean;
+}) {
   const [results, setResults] = useState<PlatformResults>();
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -80,7 +86,7 @@ export function ExcavationPlatformMatches({ jobId }: { jobId: string }) {
       className="space-y-2 border-t border-zinc-800 pt-3"
       aria-labelledby="direct-platform-results"
     >
-      <h3 id="direct-platform-results" className="font-semibold">
+      <h3 id="direct-platform-results" className={compact ? "sr-only" : "font-semibold"}>
         Direct platform search
       </h3>
       {!results && !failed && <p className="muted text-sm">Checking platform search status…</p>}

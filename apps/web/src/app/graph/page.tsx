@@ -1,3 +1,4 @@
+import "./workspace.css";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DiscoveryGraph } from "@/components/DiscoveryGraph";

@@ -1,7 +1,8 @@
 "use client";
 
 import type { ArchiveTrack, CatalogLink, LiveKind, LiveResult } from "@crypt/source-adapters";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Search, Radio } from "lucide-react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import type { AudioInput } from "@/lib/browser-audio";
 import { apiRequest, describeError } from "@/lib/client-api";
 import { PlatformLookup } from "./PlatformLookup";
@@ -19,7 +20,15 @@ type Query = {
 type SourceResults = { source: string; items: LiveResult[]; error?: string };
 type TrackList = { tracks?: ArchiveTrack[]; error?: string };
 
-export function DiscoveryExplorer({ platformUrl }: { platformUrl?: string }) {
+export function DiscoveryExplorer({
+  platformUrl,
+  investigation = false,
+  headerAction,
+}: {
+  platformUrl?: string;
+  investigation?: boolean;
+  headerAction?: ReactNode;
+}) {
   const [query, setQuery] = useState("");
   const [kind, setKind] = useState<SearchKind>("release");
   const [audioOnly, setAudioOnly] = useState(false);
@@ -170,18 +179,29 @@ export function DiscoveryExplorer({ platformUrl }: { platformUrl?: string }) {
 
   return (
     <div className="space-y-6">
-      <header className="space-y-2">
-        <p className="section-label">Live catalogs</p>
-        <h1 className="page-title">Discover underground music</h1>
-        <p className="muted">
-          Follow MusicBrainz credits, explore netlabels, and trace links across music platforms.
-          Compare recordings to find releases with a similar sound.
-        </p>
+      <header className="catalog-page-heading flex flex-wrap items-end justify-between gap-4">
+        <div className="space-y-2">
+          <p className="studio-label">
+            <Radio size={15} aria-hidden="true" /> Live catalogs
+          </p>
+          <h1 className="page-title">
+            {investigation ? "Start an excavation" : "Discover underground music"}
+          </h1>
+          <p className="muted">
+            {investigation
+              ? "Find an artist, track, or release, then choose a result to begin."
+              : "Search artists, releases, and labels. Follow catalog connections or compare recordings by sound."}
+          </p>
+        </div>
+        {headerAction}
       </header>
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_350px] xl:items-start">
         <div className="min-w-0 space-y-4">
-          <PlatformLookup initialUrl={platformUrl} />
-          <section className="panel space-y-4" aria-label="Search live catalogs">
+          {platformUrl && <PlatformLookup initialUrl={platformUrl} />}
+          <section
+            className="panel catalog-search-panel space-y-4"
+            aria-label="Search live catalogs"
+          >
             <form className="space-y-3" onSubmit={submit}>
               <div className="flex flex-wrap items-end gap-2">
                 <label className="field min-w-48 flex-1">
@@ -207,6 +227,7 @@ export function DiscoveryExplorer({ platformUrl }: { platformUrl?: string }) {
                   </select>
                 </label>
                 <button className="button button-primary" disabled={loading}>
+                  <Search size={14} aria-hidden="true" className="mr-2" />
                   {loading ? "Searching…" : "Search live catalogs"}
                 </button>
               </div>
@@ -241,6 +262,7 @@ export function DiscoveryExplorer({ platformUrl }: { platformUrl?: string }) {
               )}
             </div>
           </section>
+          {!platformUrl && <PlatformLookup />}
           <div aria-live="polite" className="space-y-4">
             {loading && <p className="muted">Looking up source records…</p>}
             {loadError && (
@@ -274,7 +296,7 @@ export function DiscoveryExplorer({ platformUrl }: { platformUrl?: string }) {
               </div>
             )}
             {sources.map(({ source, items, error }) => (
-              <section key={source} className="space-y-3">
+              <section key={source} className="catalog-results space-y-3">
                 <h2 className="section-title">{source}</h2>
                 {error && <p className="text-sm text-amber-300">{error}</p>}
                 {!error && !items.length && (

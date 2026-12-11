@@ -48,7 +48,7 @@ test("follows a Unicode artist through the graph into a persistent vault", async
 });
 
 test("waits for approval before expanding and can cancel", async ({ page, request }) => {
-  await page.goto("/investigate");
+  await page.goto("/investigate?mode=demo");
   await page.getByLabel("Autonomy").selectOption("semi_autonomous");
   await page.getByRole("button", { name: "Start excavation" }).click();
   await expect(page.getByRole("status").filter({ hasText: "awaiting approval" })).toBeVisible({
