@@ -451,6 +451,7 @@ model VaultCollection {
   dataOrigin  DataOrigin @default(demo)
   title       String
   description String?
+  shareToken  String?    @unique
   createdAt   DateTime   @default(now())
   updatedAt   DateTime   @updatedAt
 

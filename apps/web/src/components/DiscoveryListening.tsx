@@ -1,6 +1,6 @@
 "use client";
 
-import type { ListeningLink } from "@crypt/source-adapters";
+import { classifyPlatformUrl, type ListeningLink } from "@crypt/source-adapters";
 import { ArrowUpRight } from "lucide-react";
 import { useEffect, useState } from "react";
 import { apiRequest, describeError } from "@/lib/client-api";
@@ -123,6 +123,37 @@ export function SavedDiscoveryListening({ find }: { find: DiscoveryRecord }) {
         {open ? "Close listening options" : "Listen"}
       </button>
       {open && <DiscoveryListening find={find} />}
+    </div>
+  );
+}
+
+export function PublicCatalogListening({ url, name }: { url: string; name: string }) {
+  const [open, setOpen] = useState(false);
+  const archive = archiveEmbedUrl(url);
+  const destination = classifyPlatformUrl(url);
+  const bandcamp =
+    destination?.platform === "Bandcamp" && ["album", "track"].includes(destination.pageKind)
+      ? destination.url
+      : undefined;
+  const musicBrainz = musicBrainzListeningRecord(url);
+  if (bandcamp) return <BandcampPlayer url={bandcamp} />;
+  if (!archive && !musicBrainz) return null;
+  return (
+    <div className="space-y-2">
+      <button
+        className="highlight-play"
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+      >
+        {open ? "Close listening options" : "Listen to source"}
+      </button>
+      {open &&
+        (archive ? (
+          <ArchivePlayerFrame url={archive} name={name} />
+        ) : (
+          <CatalogListeningLinks url={url} />
+        ))}
     </div>
   );
 }

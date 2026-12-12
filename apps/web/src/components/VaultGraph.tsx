@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { z } from "zod";
 import { VaultActions } from "./VaultActions";
+import { PublicCatalogListening } from "./DiscoveryListening";
+import { publicCatalogUrl } from "@/lib/public-catalog-url";
 
 const snapshotSchema = z.object({
   title: z.string(),
@@ -28,7 +30,7 @@ const snapshotSchema = z.object({
   ),
 });
 
-export function VaultGraph({ id, snapshot }: { id: string; snapshot: unknown }) {
+export function VaultGraph({ id, snapshot }: { id?: string; snapshot: unknown }) {
   const result = snapshotSchema.safeParse(snapshot);
   if (!result.success) return null;
   const graph = result.data;
@@ -65,24 +67,43 @@ export function VaultGraph({ id, snapshot }: { id: string; snapshot: unknown }) 
                       <time dateTime={evidence.observed}>{evidence.observed.slice(0, 10)}</time>
                     </p>
                   )}
-                  <Link
-                    className="inline-action"
-                    href={evidence.href ?? `/evidence/${evidence.id}`}
-                  >
-                    {evidence.source}
-                  </Link>
+                  {id || !evidence.href ? (
+                    <Link
+                      className="inline-action"
+                      href={evidence.href ?? `/evidence/${evidence.id}`}
+                    >
+                      {evidence.source}
+                    </Link>
+                  ) : (
+                    <PublicGraphEvidence url={evidence.href} name={evidence.source} />
+                  )}
                 </div>
               ))}
             </li>
           ))}
         </ul>
       </details>
-      <div className="flex flex-wrap items-center gap-3">
-        <Link className="inline-action" href={`/graph?run=${graph.investigationId}`}>
-          View original investigation
-        </Link>
-        <VaultActions action="remove" id={id} />
-      </div>
+      {id && (
+        <div className="flex flex-wrap items-center gap-3">
+          <Link className="inline-action" href={`/graph?run=${graph.investigationId}`}>
+            View original investigation
+          </Link>
+          <VaultActions action="remove" id={id} />
+        </div>
+      )}
     </article>
+  );
+}
+
+function PublicGraphEvidence({ url, name }: { url: string; name: string }) {
+  const href = publicCatalogUrl(url);
+  if (!href) return null;
+  return (
+    <div className="space-y-2">
+      <a className="inline-action" href={href} target="_blank" rel="noreferrer">
+        {name}
+      </a>
+      <PublicCatalogListening url={href} name={name} />
+    </div>
   );
 }

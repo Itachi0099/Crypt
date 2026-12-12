@@ -4,8 +4,8 @@ import { Archive } from "lucide-react";
 import { browserOwner } from "@/lib/browser-owner";
 import { getVault } from "@/lib/vault";
 import { AudioHighlight } from "@/components/AudioHighlight";
-import { SavedDiscoveryListening } from "@/components/DiscoveryListening";
-import { discoveryRecord } from "@/lib/discovery-record";
+import { VaultDiscoveryCard } from "@/components/VaultDiscoveryCard";
+import { VaultShareActions } from "@/components/VaultShareActions";
 import { DemoBadge } from "@/components/DemoBadge";
 import { evidenceHref } from "@/lib/evidence-link";
 import { ScoreBreakdown } from "@/components/ScoreBreakdown";
@@ -50,40 +50,12 @@ export default async function VaultPage() {
             </div>
             <VaultActions action="rename" id={collection.id} title={collection.title} />
           </div>
+          <VaultShareActions collectionId={collection.id} shareToken={collection.shareToken} />
           {!collection.items.length && <p className="muted">This collection is empty.</p>}
           <div className="grid gap-3 md:grid-cols-2">
             {collection.items.map(({ id, finding, graphSnapshot, discoverySnapshot }) => {
-              if (discoverySnapshot) {
-                const parsed = discoveryRecord.safeParse(discoverySnapshot);
-                if (!parsed.success) return null;
-                const find = parsed.data;
-                return (
-                  <article className="evidence space-y-3" key={id}>
-                    <h3 className="text-lg font-semibold">
-                      <bdi>{find.name}</bdi>
-                    </h3>
-                    <p className="studio-label">{find.basis}</p>
-                    <p className="muted text-sm" dir="auto">
-                      {find.why}
-                    </p>
-                    <SavedDiscoveryListening find={find} />
-                    <div className="flex flex-wrap items-center gap-3">
-                      <a className="inline-action" href={find.url} target="_blank" rel="noopener">
-                        Open find
-                      </a>
-                      <a
-                        className="inline-action"
-                        href={find.evidence.url}
-                        target="_blank"
-                        rel="noopener"
-                      >
-                        View evidence
-                      </a>
-                      <VaultActions action="remove" id={id} />
-                    </div>
-                  </article>
-                );
-              }
+              if (discoverySnapshot)
+                return <VaultDiscoveryCard key={id} snapshot={discoverySnapshot} editableId={id} />;
               if (graphSnapshot) return <VaultGraph key={id} id={id} snapshot={graphSnapshot} />;
               if (!finding) return null;
               const name =

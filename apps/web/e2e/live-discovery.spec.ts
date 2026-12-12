@@ -203,9 +203,7 @@ test("shows Archive results while MusicBrainz is busy and retries only MusicBrai
   }
 });
 
-test("plays and saves a search find with its evidence without opening a graph", async ({
-  page,
-}) => {
+test("plays, saves, and shares a search find with its evidence", async ({ page, browser }) => {
   const anchor = {
     id: "anchor-tape",
     kind: "release",
@@ -278,6 +276,36 @@ test("plays and saves a search find with its evidence without opening a graph", 
     "href",
     anchor.url
   );
+  await page.getByRole("button", { name: "Share collection" }).click();
+  const shareUrl = await page
+    .getByRole("link", { name: "Open shared collection" })
+    .getAttribute("href");
+  expect(shareUrl).toMatch(/^\/share\/[A-Za-z0-9_-]{32}$/);
+  const guest = await browser.newPage({ baseURL: new URL(page.url()).origin });
+  try {
+    await guest.route("https://archive.org/embed/related-tape", (route) =>
+      route.fulfill({ contentType: "text/html", body: "<title>Archive player fixture</title>" })
+    );
+    const shared = await guest.goto(shareUrl!);
+    expect(shared?.ok()).toBe(true);
+    await expect(guest.getByRole("heading", { name: "Live discoveries" })).toBeVisible();
+    await expect(guest.getByText(/lists “Tide Operator”/)).toBeVisible();
+    await expect(guest.getByRole("button", { name: "Remove" })).toHaveCount(0);
+    await guest.getByRole("button", { name: "Listen", exact: true }).click();
+    await expect(
+      guest.locator('iframe[title="Internet Archive player for Outward Currents"]')
+    ).toHaveAttribute("src", "https://archive.org/embed/related-tape");
+    const collectionId = new URL(page.url()).hash.slice(1);
+    const attempt = await guest.request.post("/api/vault/share", {
+      data: { action: "revoke", collectionId },
+    });
+    expect(attempt.status()).toBe(404);
+    await page.getByRole("button", { name: "Turn off sharing" }).click();
+    await expect(page.getByText("Share link turned off.")).toBeVisible();
+    expect((await guest.reload())?.status()).toBe(404);
+  } finally {
+    await guest.close();
+  }
   await saved.getByRole("button", { name: "Remove" }).click();
   await expect(saved).toHaveCount(0);
 });
