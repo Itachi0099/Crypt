@@ -170,3 +170,9 @@ pnpm test:e2e
 
 The browser tests use the seeded demo database. [Product requirements](docs/CRYPT_PRD.md)
 describe R0 and the longer-term source integration plans.
+
+## License
+
+Crypt’s original project code is licensed under the [GNU Affero General Public
+License, version 3 only](LICENSE) (`AGPL-3.0-only`). Third-party code and data
+remain subject to their respective licenses and notices.

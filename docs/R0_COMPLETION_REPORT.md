@@ -26,5 +26,5 @@ The hosted preview at `6db3ac8` passed [GitHub Actions run 48829320292](https://
 
 - The browser UUID is a bearer identifier stored in an HTTP-only cookie. The hosted preview uses Secure cookies over HTTPS. Account sign-in, recoverable workspaces, and multi-user permissions remain open. The development `APP_SECRET` placeholder is part of environment validation and does not authenticate browsers.
 - MusicBrainz uses a shared PostgreSQL rate gate and response cache. Its upstream can still return 503, and the interface lets visitors retry that source while other results remain available. Audio request limits and caches remain local to each process.
-- A full accessibility audit, public traffic and resource-limit checks, maintainer approval of the release gates, and a licensing decision remain open.
+- A full accessibility audit, public traffic and resource-limit checks, and maintainer approval of the release gates remain open. Crypt’s original project code is licensed under [AGPL-3.0-only](../LICENSE).
 - The proposed next identity milestone is an evidence-backed mapping from source records to canonical artists and releases. See [ADR 0006](adr/0006-live-source-records.md).
