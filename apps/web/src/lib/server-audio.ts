@@ -10,6 +10,7 @@ import {
 import { chooseHighlight, highlightScanSeconds } from "./highlight-selection";
 
 const sampleRate = 11025;
+const maxCachedFeatures = 60;
 const cache = new Map<string, AudioFeatures>();
 
 function transcode(
@@ -83,11 +84,19 @@ export async function catalogAudioFeatures(
 ): Promise<AudioFeatures> {
   const key = JSON.stringify([track.archiveId, track.file, track.bytes]);
   const saved = cache.get(key);
-  if (saved) return saved;
+  if (saved) {
+    cache.delete(key);
+    cache.set(key, saved);
+    return saved;
+  }
   const bytes = await (await fetchArchiveAudio(track, signal)).arrayBuffer();
   const result = analyzeAudio(await decode(bytes, MAX_AUDIO_SECONDS, signal), sampleRate);
-  if (cache.size >= 60) cache.clear();
+  cache.delete(key);
   cache.set(key, result);
+  if (cache.size > maxCachedFeatures) {
+    const oldest = cache.keys().next();
+    if (!oldest.done) cache.delete(oldest.value);
+  }
   return result;
 }
 
