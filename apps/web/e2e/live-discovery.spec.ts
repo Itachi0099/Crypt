@@ -202,3 +202,57 @@ test("shows Archive results while MusicBrainz is busy and retries only MusicBrai
     releaseFirstRequest();
   }
 });
+
+test("shows evidence for a related release without opening a graph", async ({ page }) => {
+  const anchor = {
+    id: "anchor-tape",
+    kind: "release",
+    source: "Internet Archive",
+    url: "https://archive.org/details/anchor-tape",
+    name: "Harbour Recordings",
+    credits: ["Tide Operator"],
+    tags: ["dub techno"],
+    related: [],
+  };
+  const related = {
+    ...anchor,
+    id: "related-tape",
+    name: "Outward Currents",
+    url: "https://archive.org/details/related-tape",
+  };
+  await page.route("**/api/discover?*", async (route) => {
+    const { searchParams } = new URL(route.request().url());
+    const source = searchParams.get("source");
+    if (source !== "archive") return route.fulfill({ json: { sources: [] } });
+    const next = searchParams.get("by") === "archive-credit";
+    const items = next
+      ? [
+          anchor,
+          {
+            ...related,
+            id: "wrong-credit",
+            name: "False match",
+            url: "https://archive.org/details/wrong-credit",
+            credits: ["Tide Operators"],
+          },
+          related,
+        ]
+      : [anchor];
+    return route.fulfill({ json: { sources: [{ source: "Internet Archive", items }] } });
+  });
+  await page.goto("/discover");
+  await page.getByRole("textbox", { name: "Catalog search" }).fill(anchor.name);
+  await page.getByRole("button", { name: "Search live catalogs" }).click();
+  const finds = page.getByRole("region", { name: "Found while you searched" });
+  await expect(finds.getByRole("heading", { name: related.name })).toBeVisible();
+  await expect(finds.getByText("False match")).toHaveCount(0);
+  await expect(
+    finds.getByText(/lists “Tide Operator” on this release and on “Harbour Recordings”/)
+  ).toBeVisible();
+  await expect(finds.getByRole("link", { name: "Open find" })).toHaveAttribute("href", related.url);
+  await expect(finds.getByRole("link", { name: /View evidence/ })).toHaveAttribute(
+    "href",
+    anchor.url
+  );
+  await expect(page).toHaveURL(/\/discover$/);
+});

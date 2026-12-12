@@ -9,12 +9,20 @@ import {
   discoverySources,
   sourceNames,
   type CatalogSource,
+  type DiscoveryItem,
   type SearchKind,
   type SourceResults,
 } from "@/lib/discovery-sources";
+import {
+  archiveTrail,
+  artistTrail,
+  discoveryFinds,
+  type ArchiveTrail,
+} from "@/lib/discovery-finds";
 import { PlatformLookup } from "./PlatformLookup";
 import { ExcavateButton } from "./ExcavateButton";
 import { AudioLab, maxCandidates, trackKey } from "./AudioLab";
+import { DiscoveryFinds } from "./DiscoveryFinds";
 
 type Query = {
   q: string;
@@ -37,6 +45,7 @@ export function DiscoveryExplorer({
   const [audioOnly, setAudioOnly] = useState(false);
   const [current, setCurrent] = useState<Query>();
   const [sources, setSources] = useState<SourceResults[]>([]);
+  const [trail, setTrail] = useState<{ pivot: ArchiveTrail; items: DiscoveryItem[] }>();
   const [catalogFilter, setCatalogFilter] = useState<CatalogSource | "all">("all");
   const [loading, setLoading] = useState(false);
   const [loadError, setLoadError] = useState("");
@@ -60,6 +69,7 @@ export function DiscoveryExplorer({
     setLoadError("");
     if (!retrySource) {
       setSources([]);
+      setTrail(undefined);
       setCatalogFilter("all");
     }
     setCurrent(input);
@@ -91,11 +101,38 @@ export function DiscoveryExplorer({
         } catch (error) {
           result = { source: name, items: [], error: describeError(error) };
         }
-        if (!controller.signal.aborted)
-          setSources((previous) => [...previous.filter(({ source }) => source !== name), result]);
+        if (controller.signal.aborted) return;
+        setSources((previous) => [...previous.filter(({ source }) => source !== name), result]);
+        if (!retrySource && input.q && !input.by) {
+          const pivot =
+            source === "archive"
+              ? archiveTrail(result.items, input.q)
+              : source === "musicbrainz" && input.kind === "artist"
+                ? artistTrail(result.items, input.q)
+                : undefined;
+          if (pivot) void followArchiveTrail(pivot, Boolean(input.audio), controller.signal);
+        }
       })
     );
     if (!controller.signal.aborted) setLoading(false);
+  }
+
+  async function followArchiveTrail(pivot: ArchiveTrail, audio: boolean, signal: AbortSignal) {
+    const params = new URLSearchParams({ source: "archive", kind: "archive", q: pivot.term });
+    if (pivot.by === "credit") params.set("by", "archive-credit");
+    if (audio) params.set("audio", "1");
+    try {
+      const { sources } = await apiRequest<{ sources: SourceResults[] }>(
+        `/api/discover?${params}`,
+        "GET",
+        undefined,
+        signal
+      );
+      const archive = sources.find(({ source }) => source === "Internet Archive");
+      if (!signal.aborted && archive?.items.length) setTrail({ pivot, items: archive.items });
+    } catch {
+      // The main search results stay available when a follow-up cannot finish.
+    }
   }
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -299,6 +336,7 @@ export function DiscoveryExplorer({
               )}
             </div>
           </section>
+          <DiscoveryFinds finds={discoveryFinds(sources, trail)} />
           {!platformUrl && <PlatformLookup />}
           {catalogs.length > 1 && (
             <div

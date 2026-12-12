@@ -1,0 +1,65 @@
+.discovery-finds {
+  padding: clamp(0.9rem, 2vw, 1.5rem);
+  border: 1px solid var(--studio-line);
+  border-top: 2px solid var(--studio-accent);
+  background: var(--studio-panel);
+}
+
+.discovery-finds h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.9rem;
+}
+
+.discovery-finds h2 svg {
+  flex-shrink: 0;
+  color: var(--studio-accent);
+}
+
+.discovery-find-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 0.7rem;
+}
+
+.discovery-find {
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  align-items: start;
+  gap: 0.45rem;
+  padding: 0.85rem;
+  border: 1px solid var(--studio-line);
+  background: var(--studio-ground);
+  overflow-wrap: anywhere;
+}
+
+.discovery-find-basis {
+  color: var(--studio-accent);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.discovery-find h3 {
+  font: 400 1.5rem/1.08 var(--studio-display);
+}
+
+.discovery-find-why {
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.discovery-find-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.8rem;
+  margin-top: 0.35rem;
+}
+
+.discovery-find-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding-block: 0.25rem;
+  font-size: 0.78rem;
+}

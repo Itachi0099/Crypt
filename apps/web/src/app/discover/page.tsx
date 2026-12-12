@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { DiscoveryExplorer } from "@/components/DiscoveryExplorer";
 import { configuredPlatformSearch } from "@/lib/platform-provider";
+import "./discover.css";
 
 export const metadata: Metadata = {
   title: "Live discovery and audio analysis · Crypt",
