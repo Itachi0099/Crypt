@@ -1,6 +1,7 @@
 import { canonicalSha256 } from "@crypt/core";
 import { prisma, type Prisma } from "@crypt/database";
 import { evidenceHref } from "./evidence-link";
+import type { DiscoveryRecord } from "./discovery-record";
 import { getInvestigation, includedRelationship } from "./investigations";
 import { investigationGraph } from "./investigation-graph";
 
@@ -38,6 +39,25 @@ export async function saveFinding(ownerId: string, findingId: string, collection
           findingId,
           artistId: finding.discoveredArtistId,
           releaseId: finding.discoveredReleaseId,
+        },
+      ],
+      skipDuplicates: true,
+    });
+    return { collectionId: target };
+  });
+}
+
+export async function saveDiscoveryRecord(ownerId: string, find: DiscoveryRecord) {
+  return prisma.$transaction(async (db) => {
+    const target = await ownedCollection(db, ownerId, "real");
+    if (!target) return null;
+    await db.vaultItem.createMany({
+      data: [
+        {
+          collectionId: target,
+          dataOrigin: "real",
+          discoveryKey: canonicalSha256([find.url, find.evidence.url, find.basis]),
+          discoverySnapshot: find,
         },
       ],
       skipDuplicates: true,

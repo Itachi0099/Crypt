@@ -3,7 +3,8 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { apiError, requestJson } from "@/lib/api";
 import { browserOwner } from "@/lib/browser-owner";
-import { getVault, saveFinding, saveGraph } from "@/lib/vault";
+import { discoveryRecord } from "@/lib/discovery-record";
+import { getVault, saveDiscoveryRecord, saveFinding, saveGraph } from "@/lib/vault";
 
 const commandSchema = z.discriminatedUnion("action", [
   z.object({
@@ -27,6 +28,7 @@ const commandSchema = z.discriminatedUnion("action", [
     relationshipIds: z.array(z.string().min(1).max(100)).min(1).max(200),
     collectionId: z.string().max(100).optional(),
   }),
+  z.object({ action: z.literal("save-discovery"), find: discoveryRecord }),
   z.object({ action: z.literal("remove"), id: z.string().uuid() }),
 ]);
 
@@ -71,6 +73,10 @@ export async function POST(request: Request) {
       return saved
         ? NextResponse.json(saved)
         : apiError("The graph or collection was not found.", 404);
+    }
+    case "save-discovery": {
+      const saved = await saveDiscoveryRecord(ownerId, command.find);
+      return saved ? NextResponse.json(saved) : apiError("Could not save this discovery.", 500);
     }
     case "remove": {
       const result = await prisma.vaultItem.deleteMany({

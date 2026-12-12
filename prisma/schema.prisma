@@ -470,6 +470,8 @@ model VaultItem {
   notes        String?
   graphKey      String?
   graphSnapshot Json?
+  discoveryKey String?
+  discoverySnapshot Json?
   addedAt      DateTime   @default(now())
 
   collection VaultCollection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
@@ -479,6 +481,7 @@ model VaultItem {
 
   @@unique([collectionId, findingId])
   @@unique([collectionId, graphKey])
+  @@unique([collectionId, discoveryKey])
   @@index([collectionId])
   @@index([dataOrigin])
 }

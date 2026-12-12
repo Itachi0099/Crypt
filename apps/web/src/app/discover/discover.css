@@ -63,3 +63,10 @@
   padding-block: 0.25rem;
   font-size: 0.78rem;
 }
+
+.discovery-find-player {
+  margin-top: 0.85rem;
+  padding: 0.85rem;
+  border: 1px solid var(--studio-line);
+  background: var(--studio-ground);
+}

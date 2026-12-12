@@ -3,6 +3,8 @@
 import type { ListeningLink } from "@crypt/source-adapters";
 import { AudioLines, ArrowUpRight, Play, Search } from "lucide-react";
 import { useEffect, useRef, useState, type SyntheticEvent } from "react";
+import { archiveEmbedUrl } from "@/lib/discovery-record";
+import { ArchivePlayerFrame } from "./ArchivePlayerFrame";
 import { BandcampPlayer } from "./BandcampPlayer";
 
 export interface HighlightRecord {
@@ -41,12 +43,6 @@ function canFindListeningOptions(record: HighlightRecord) {
   return (
     canRequestHighlight(record) || (record.kind === "Artist" && record.sourceName === "MusicBrainz")
   );
-}
-
-function archivePlayerUrl(record: HighlightRecord) {
-  if (record.sourceName !== "Internet Archive" || !canRequestHighlight(record)) return;
-  const item = /^https:\/\/archive\.org\/details\/([\w][\w.-]{0,119})\/?$/u.exec(record.sourceUrl);
-  if (item) return `https://archive.org/embed/${item[1]}`;
 }
 
 function ListeningDestinations({ options }: { options: ListeningOptions }) {
@@ -143,7 +139,8 @@ export function AudioHighlight({ runId, record }: { runId: string; record: Highl
   const started = useRef(false);
   const findable = canFindListeningOptions(record);
   const archive = record.sourceName === "Internet Archive";
-  const archivePlayer = archivePlayerUrl(record);
+  const archivePlayer =
+    archive && canRequestHighlight(record) ? archiveEmbedUrl(record.sourceUrl) : undefined;
 
   useEffect(
     () => () => {
@@ -241,14 +238,7 @@ export function AudioHighlight({ runId, record }: { runId: string; record: Highl
         <CatalogSourceLink record={record} />
       </div>
       {archivePlayer && archiveOpen && (
-        <iframe
-          className="archive-player"
-          src={archivePlayer}
-          width="100%"
-          height={52}
-          title={`Internet Archive player for ${record.name}`}
-          referrerPolicy="strict-origin-when-cross-origin"
-        />
+        <ArchivePlayerFrame url={archivePlayer} name={record.name} />
       )}
       {notice && (
         <p role="status" className="muted text-sm">

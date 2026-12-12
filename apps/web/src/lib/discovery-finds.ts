@@ -1,12 +1,6 @@
 import type { DiscoveryItem, SourceResults } from "./discovery-sources";
 
-type Find = {
-  url: string;
-  name: string;
-  why: string;
-  basis: string;
-  evidence: { url: string; name: string };
-};
+import type { DiscoveryRecord } from "./discovery-record";
 
 export type ArchiveTrail = {
   anchor: DiscoveryItem;
@@ -69,14 +63,14 @@ export function archiveTrail(
 export function discoveryFinds(
   sources: readonly SourceResults[],
   trail?: { pivot: ArchiveTrail; items: DiscoveryItem[] }
-): Find[] {
+): DiscoveryRecord[] {
   const results = sources.flatMap(({ items }) => items);
   const seen = new Set(results.map(({ url }) => url));
-  const finds: Find[] = [];
-  const add = (find: Find) => {
+  const finds: DiscoveryRecord[] = [];
+  const add = (find: DiscoveryRecord) => {
     if (seen.has(find.url)) return;
     seen.add(find.url);
-    finds.push(find);
+    finds.push({ ...find, evidence: { url: find.evidence.url, name: find.evidence.name } });
   };
 
   // The explicit label and artist credits are catalog facts, separate from tag matches.

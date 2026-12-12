@@ -203,7 +203,9 @@ test("shows Archive results while MusicBrainz is busy and retries only MusicBrai
   }
 });
 
-test("shows evidence for a related release without opening a graph", async ({ page }) => {
+test("plays and saves a search find with its evidence without opening a graph", async ({
+  page,
+}) => {
   const anchor = {
     id: "anchor-tape",
     kind: "release",
@@ -240,6 +242,9 @@ test("shows evidence for a related release without opening a graph", async ({ pa
       : [anchor];
     return route.fulfill({ json: { sources: [{ source: "Internet Archive", items }] } });
   });
+  await page.route("https://archive.org/embed/related-tape", (route) =>
+    route.fulfill({ contentType: "text/html", body: "<title>Archive player fixture</title>" })
+  );
   await page.goto("/discover");
   await page.getByRole("textbox", { name: "Catalog search" }).fill(anchor.name);
   await page.getByRole("button", { name: "Search live catalogs" }).click();
@@ -255,4 +260,24 @@ test("shows evidence for a related release without opening a graph", async ({ pa
     anchor.url
   );
   await expect(page).toHaveURL(/\/discover$/);
+  await finds.getByRole("button", { name: "Listen", exact: true }).click();
+  await expect(
+    finds.locator('iframe[title="Internet Archive player for Outward Currents"]')
+  ).toHaveAttribute("src", "https://archive.org/embed/related-tape");
+  await finds.getByRole("button", { name: "Save to vault" }).click();
+  await expect(finds.getByRole("button", { name: "Saved to vault" })).toBeDisabled();
+  await finds.getByRole("link", { name: "Open vault" }).click();
+  await expect(page).toHaveURL(/\/vault#saved-real-/);
+  await page.reload();
+  const saved = page
+    .getByRole("article")
+    .filter({ has: page.getByRole("heading", { name: related.name }) });
+  await expect(saved).toHaveCount(1);
+  await expect(saved.getByText(/lists “Tide Operator”/)).toBeVisible();
+  await expect(saved.getByRole("link", { name: "View evidence" })).toHaveAttribute(
+    "href",
+    anchor.url
+  );
+  await saved.getByRole("button", { name: "Remove" }).click();
+  await expect(saved).toHaveCount(0);
 });
