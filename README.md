@@ -4,15 +4,19 @@ Crypt is an underground music research tool. Start with an artist, alias, releas
 or label, follow the relationships in the catalog, inspect their sources, and
 save discoveries to the vault.
 
-R0 uses a labeled fictional catalog. Sound scores use overlap between catalog tags.
+The [hosted review site](https://crypt-review.vercel.app) is a preview. See the
+[verification report](docs/R0_COMPLETION_REPORT.md) for CI evidence and open
+release checks.
+
+The demo mode uses a labeled fictional catalog. Sound scores use overlap between catalog tags.
 The other ranking signals are name collision count, inverse listener counts,
 archive status, and distance from the starting point. The evidence confidence
 threshold determines which claims are eligible for the graph and rankings.
 
 ## Live discovery
 
-Open `/discover` to search MusicBrainz and Internet Archive’s Netlabels
-collection. MusicBrainz artist and label links lead to releases by catalog ID.
+Open `/discover` to search MusicBrainz, Internet Archive Netlabels, Audius, and
+Discogs when configured. Audius results link to the original records. MusicBrainz artist and label links lead to releases by catalog ID.
 Archive creator links lead to releases listed under that credit. Catalog
 results retain their source links, and a failed provider leaves the other
 provider's results available.
@@ -33,8 +37,9 @@ openly licensed Archive reference, it automatically compares up to four
 candidate releases. The graph records the source and basis for each suggestion.
 Save a finding or the visible graph to a live collection in the vault.
 
-Live search and manual audio comparison can run without the demo database.
-Excavation progress, graph evidence, and vault items use PostgreSQL.
+MusicBrainz uses PostgreSQL for shared request spacing and cached responses.
+Excavation progress, graph evidence, and vault items also use PostgreSQL.
+Manual audio comparison runs in the browser.
 Install FFmpeg on the server for automatic audio comparison, or set
 `CRYPT_FFMPEG` to the path of the executable. Catalog research can continue if
 audio is unavailable. Set `CRYPT_CATALOG_USER_AGENT` to an application name,
@@ -106,7 +111,8 @@ changes and includes the recording and license links. A MusicBrainz or Discogs
 record can use a matching Archive edition when the title and artist agree.
 **Find audio** on catalog releases checks for a highlight and shows linked
 streaming pages or search options when no clip is available. **Open on**
-opens the original catalog record.
+opens the original catalog record. **Play here with Internet Archive** and
+**Play here with Bandcamp** open the respective provider’s embedded player.
 FFmpeg powers highlight analysis and encoding.
 
 ### Hosted review
@@ -137,7 +143,8 @@ pnpm dev
 Open [Crypt](http://localhost:3000), start with **⣾⣽⣻⢿**, and run a depth-2
 excavation. Select a relationship in the graph or table to inspect its evidence.
 Use **Alt+V** to switch between the canvas and table. Save an individual finding or the visible graph to a vault collection. The vault and investigation
-history belong to the browser session and persist across reloads.
+history belong to the current browser and persist across reloads. Clearing its
+cookie loses access to that anonymous workspace.
 
 Set `CRYPT_RANKING_CONFIG` to a JSON object to override ranking weights and the
 evidence threshold. The five weights must sum to 1.

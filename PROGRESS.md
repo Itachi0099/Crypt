@@ -1,12 +1,20 @@
 # CRYPT Release R0: Foundation & Discovery Core — Progress Tracker
 
-See [R0 verification](docs/R0_COMPLETION_REPORT.md) for observed results and release checks that remain open.
+This tracker retains the original R0 plan. The live application is a review
+preview. A checked implementation or verification task records evidence of
+work. Formal approval requires its own record.
+
+GitHub Actions [run 48829320292](https://github.com/Itachi0099/Crypt/actions/runs/48829320292)
+passed lint, typecheck, unit tests, the production build, PostgreSQL 16
+migrations and constraint tests, and Chromium Playwright. No approval record
+was found for the phased stops or release freeze. See the
+[verification report](docs/R0_COMPLETION_REPORT.md) for scope and remaining checks.
 
 ## Phase 1 — Repository Foundation (R0.1)
 
 - [x] P1.01 Initialize pnpm workspace and Turborepo configuration; done when `pnpm-workspace.yaml`, `turbo.json`, and root scripts are configured and functional
 - [x] P1.02 Configure root TypeScript base configuration; done when `tsconfig.base.json` provides strict compiler settings and path aliases for all workspace packages
-- [ ] P1.03 Configure code quality toolchain; done when ESLint with monorepo boundary rules, Prettier, and editor configurations pass across all packages
+- [ ] P1.03 Complete the code quality toolchain. Workspace ESLint passes and Prettier is configured. The planned monorepo boundary rules and editor configuration are still open.
 - [x] P1.04 Scaffold `packages/core` workspace package; done when package manifest, tsconfig, build scripts, and baseline export structure are in place
 - [x] P1.05 Scaffold `packages/domain` workspace package; done when package manifest, tsconfig, and core package dependencies build cleanly
 - [x] P1.06 Scaffold `packages/database` workspace package; done when package manifest, tsconfig, and Prisma integration dependencies build cleanly
@@ -30,9 +38,9 @@ See [R0 verification](docs/R0_COMPLETION_REPORT.md) for observed results and rel
 - [x] P2.08 Implement Unicode confusables skeleton algorithm (`toSkeletonKey`) in `packages/core`; done when UTR #39 and symbol fallback (`sym:NFC(...)`) generate stable collision-detecting keys
 - [x] P2.09 Build Unicode utility unit test suite in `packages/core`; done when tests pass for symbol-only names, fullwidth typography, Zalgo combining characters, RTL text, and emojis
 - [x] P2.10 Implement Unicode collision unit tests; done when distinct artists sharing homoglyphic skeleton keys are detected without false identity equivalence
-- [ ] P2.11 Implement database schema and constraint integration tests; done when typed FK constraints and dataOrigin triggers are verified against live PostgreSQL
+- [x] P2.11 Implement database schema and constraint integration tests; done when typed FK constraints and dataOrigin triggers are verified against live PostgreSQL
 - [x] P2.12 Create comprehensive demo catalog seed script (`prisma/seed.cjs`); done when the seed script populates demo underground artists, releases, labels, relationships, and evidence
-- [ ] P2.13 Verify database migrations, seeds, and Unicode unit tests; done when migration, seed script, and all Phase 2 tests succeed cleanly (Phase 2 Stop-Point)
+- [x] P2.13 Verify database migrations, seeds, and Unicode unit tests. The cited CI run passed these checks on PostgreSQL 16. Phase 2 sign-off remains unrecorded.
 
 ## Phase 3 — Research Contracts (R0.3)
 
@@ -86,7 +94,7 @@ See [R0 verification](docs/R0_COMPLETION_REPORT.md) for observed results and rel
 - [x] P6.06 Implement automated acceptance test for Criterion 6 (Graph rendering); done when test verifies Cytoscape serialization and accessible table projection
 - [ ] P6.07 Implement automated acceptance test for Criterion 7 (Investigation state management); done when test verifies FSM state transitions, persistence, and pause/resume lifecycle
 - [x] P6.08 Implement automated acceptance test for Criterion 8 (Mock adapter contract compliance); done when test verifies all mock adapters satisfy contract test harness
-- [ ] P6.09 Implement Playwright end-to-end demo excavation test (`tests/e2e/demo-excavation.spec.ts`); done when e2e test executes complete user journey from dashboard to graph and vault
+- [x] P6.09 Verify the Playwright demo excavation from dashboard to graph and vault. The cited CI run passed [the browser workflow](apps/web/e2e/excavation.spec.ts).
 - [x] P6.10 Execute workspace-wide TypeScript typechecking (Criterion 9); done when `pnpm typecheck` succeeds across all packages and apps with zero errors
 - [x] P6.11 Execute full production workspace build (Criterion 10); done when `pnpm build` completes successfully with zero errors
-- [x] P6.12 Author R0 Completion Report (`docs/R0_COMPLETION_REPORT.md`); done when report documents acceptance results for all 10 criteria and provides R1 roadmap proposal (Phase 6 Stop-Point)
+- [x] P6.12 Publish the [verification report](docs/R0_COMPLETION_REPORT.md), including test scope and the proposed next identity milestone. Release approval and freeze remain open.
