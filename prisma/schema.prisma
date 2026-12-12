@@ -455,7 +455,8 @@ model VaultCollection {
   createdAt   DateTime   @default(now())
   updatedAt   DateTime   @updatedAt
 
-  items VaultItem[]
+  items       VaultItem[]
+  suggestions VaultSuggestion[]
 
   @@index([ownerId])
   @@index([dataOrigin])
@@ -473,9 +474,11 @@ model VaultItem {
   graphSnapshot Json?
   discoveryKey String?
   discoverySnapshot Json?
+  suggestionId String? @unique
   addedAt      DateTime   @default(now())
 
   collection VaultCollection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  suggestion VaultSuggestion? @relation(fields: [suggestionId], references: [id], onDelete: Cascade)
   finding    Finding?        @relation(fields: [findingId], references: [id], onDelete: SetNull)
   artist     Artist?         @relation(fields: [artistId], references: [id], onDelete: SetNull)
   release    Release?        @relation(fields: [releaseId], references: [id], onDelete: SetNull)
@@ -485,6 +488,29 @@ model VaultItem {
   @@unique([collectionId, discoveryKey])
   @@index([collectionId])
   @@index([dataOrigin])
+}
+
+enum VaultSuggestionStatus {
+  pending
+  approved
+  declined
+}
+
+model VaultSuggestion {
+  id           String                @id @default(uuid())
+  collectionId String
+  url          String
+  title        String
+  note         String?
+  status       VaultSuggestionStatus @default(pending)
+  createdAt    DateTime              @default(now())
+  reviewedAt   DateTime?
+
+  collection VaultCollection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  item       VaultItem?
+
+  @@unique([collectionId, url])
+  @@index([collectionId, status])
 }
 
 model CatalogRequestGate {

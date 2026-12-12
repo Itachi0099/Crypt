@@ -5,6 +5,8 @@ import { DemoBadge } from "@/components/DemoBadge";
 import { PublicCatalogListening } from "@/components/DiscoveryListening";
 import { VaultDiscoveryCard } from "@/components/VaultDiscoveryCard";
 import { VaultGraph } from "@/components/VaultGraph";
+import { VaultSuggestedTrack } from "@/components/VaultSuggestedTrack";
+import { VaultSuggestionForm } from "@/components/VaultSuggestionForm";
 import { evidenceHref } from "@/lib/evidence-link";
 import { publicCatalogUrl } from "@/lib/public-catalog-url";
 import { getSharedVault } from "@/lib/vault-sharing";
@@ -35,7 +37,8 @@ export default async function SharedCollectionPage({
       </header>
       {!collection.items.length && <p className="panel muted">This collection is empty.</p>}
       <div className="grid gap-3 md:grid-cols-2">
-        {collection.items.map(({ id, finding, graphSnapshot, discoverySnapshot }) => {
+        {collection.items.map(({ id, finding, graphSnapshot, discoverySnapshot, suggestion }) => {
+          if (suggestion) return <VaultSuggestedTrack key={id} suggestion={suggestion} />;
           if (discoverySnapshot)
             return <VaultDiscoveryCard key={id} snapshot={discoverySnapshot} />;
           if (graphSnapshot) return <VaultGraph key={id} snapshot={graphSnapshot} />;
@@ -88,6 +91,7 @@ export default async function SharedCollectionPage({
           );
         })}
       </div>
+      {collection.dataOrigin === "real" && <VaultSuggestionForm token={token} />}
     </div>
   );
 }

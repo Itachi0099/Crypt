@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { prisma } from "@crypt/database";
 
-const validToken = /^[A-Za-z0-9_-]{32}$/u;
+export const vaultShareToken = /^[A-Za-z0-9_-]{32}$/u;
 
 export async function enableVaultSharing(ownerId: string, collectionId: string) {
   const token = randomBytes(24).toString("base64url");
@@ -27,7 +27,7 @@ export async function revokeVaultSharing(ownerId: string, collectionId: string) 
 }
 
 export async function getSharedVault(token: string) {
-  if (!validToken.test(token)) return null;
+  if (!vaultShareToken.test(token)) return null;
   return prisma.vaultCollection.findUnique({
     where: { shareToken: token },
     select: {
@@ -38,6 +38,7 @@ export async function getSharedVault(token: string) {
         select: {
           id: true,
           discoverySnapshot: true,
+          suggestion: { select: { title: true, url: true, note: true } },
           graphSnapshot: true,
           finding: {
             select: {

@@ -10,9 +10,15 @@ export async function getVault(ownerId: string) {
     where: { ownerId },
     orderBy: { createdAt: "asc" },
     include: {
+      suggestions: {
+        where: { status: "pending" },
+        orderBy: { createdAt: "asc" },
+        select: { id: true, title: true, url: true, note: true },
+      },
       items: {
         orderBy: { addedAt: "desc" },
         include: {
+          suggestion: { select: { title: true, url: true, note: true } },
           finding: { include: { relationship: { include: includedRelationship(ownerId) } } },
         },
       },

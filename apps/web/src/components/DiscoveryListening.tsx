@@ -132,12 +132,16 @@ export function PublicCatalogListening({ url, name }: { url: string; name: strin
   const archive = archiveEmbedUrl(url);
   const destination = classifyPlatformUrl(url);
   const bandcamp =
-    destination?.platform === "Bandcamp" && ["album", "track"].includes(destination.pageKind)
+    destination?.platform === "Bandcamp" && ["release", "track"].includes(destination.pageKind)
       ? destination.url
       : undefined;
   const musicBrainz = musicBrainzListeningRecord(url);
+  const soundCloud =
+    destination?.platform === "SoundCloud" && ["release", "track"].includes(destination.pageKind)
+      ? `https://w.soundcloud.com/player/?${new URLSearchParams({ url: destination.url, auto_play: "false" })}`
+      : undefined;
   if (bandcamp) return <BandcampPlayer url={bandcamp} />;
-  if (!archive && !musicBrainz) return null;
+  if (!archive && !musicBrainz && !soundCloud) return null;
   return (
     <div className="space-y-2">
       <button
@@ -151,6 +155,15 @@ export function PublicCatalogListening({ url, name }: { url: string; name: strin
       {open &&
         (archive ? (
           <ArchivePlayerFrame url={archive} name={name} />
+        ) : soundCloud ? (
+          <iframe
+            className="block border-0"
+            src={soundCloud}
+            width="100%"
+            height={166}
+            title={`SoundCloud player for ${name}`}
+            referrerPolicy="no-referrer"
+          />
         ) : (
           <CatalogListeningLinks url={url} />
         ))}

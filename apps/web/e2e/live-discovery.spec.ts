@@ -309,3 +309,74 @@ test("plays, saves, and shares a search find with its evidence", async ({ page, 
   await saved.getByRole("button", { name: "Remove" }).click();
   await expect(saved).toHaveCount(0);
 });
+
+test("reviews guest suggestions before showing them in a shared collection", async ({
+  page,
+  browser,
+}) => {
+  const collection = await page.request.post("/api/vault", {
+    data: { action: "create", title: "Listener picks", origin: "real" },
+  });
+  expect(collection.status()).toBe(201);
+  await page.goto("/vault");
+  await page.getByRole("button", { name: "Share collection" }).click();
+  const path = await page
+    .getByRole("link", { name: "Open shared collection" })
+    .getAttribute("href");
+  expect(path).toMatch(/^\/share\//);
+  const token = path!.split("/").at(-1);
+  const guest = await browser.newPage({ baseURL: new URL(page.url()).origin });
+  try {
+    await guest.goto(path!);
+    await guest.getByText("Suggest a track", { exact: true }).click();
+    await guest.getByLabel("Track title").fill("Listener tape");
+    await guest
+      .getByLabel("Public music link")
+      .fill("https://archive.org/details/listener-tape?utm_source=chat");
+    await guest.getByLabel("Why it fits (optional)").fill("Fits the late-night dub sound.");
+    await guest.getByRole("button", { name: "Send suggestion" }).click();
+    await expect(guest.getByText("Suggestion sent for review.")).toBeVisible();
+
+    const duplicate = await guest.request.post("/api/vault/suggestions", {
+      data: { token, title: "Same tape", url: "https://archive.org/details/listener-tape" },
+    });
+    expect(duplicate.status()).toBe(409);
+    const decline = await guest.request.post("/api/vault/suggestions", {
+      data: {
+        token,
+        title: "Another tape",
+        url: "https://archive.org/details/another-listener-tape",
+      },
+    });
+    expect(decline.status()).toBe(201);
+    await guest.reload();
+    await expect(guest.getByRole("heading", { name: "Listener tape" })).toHaveCount(0);
+
+    const vault = await page.request.get("/api/vault").then((r) => r.json());
+    const pendingId = vault[0].suggestions[0].id;
+    const unauthorized = await guest.request.post("/api/vault/suggestions/review", {
+      data: { id: pendingId, decision: "approved" },
+    });
+    expect(unauthorized.status()).toBe(404);
+
+    await page.reload();
+    await page.getByRole("button", { name: "Approve Listener tape" }).click();
+    await expect(page.getByRole("button", { name: "Approve Listener tape" })).toHaveCount(0);
+    await page.getByRole("button", { name: "Decline Another tape" }).click();
+    await expect(page.getByRole("button", { name: "Decline Another tape" })).toHaveCount(0);
+
+    await guest.route("https://archive.org/embed/listener-tape", (route) =>
+      route.fulfill({ body: "<title>Listener tape fixture</title>", contentType: "text/html" })
+    );
+    await guest.reload();
+    await expect(guest.getByRole("heading", { name: "Listener tape" })).toBeVisible();
+    await expect(guest.getByText("Fits the late-night dub sound.")).toBeVisible();
+    await expect(guest.getByRole("heading", { name: "Another tape" })).toHaveCount(0);
+    await guest.getByRole("button", { name: "Listen to source" }).click();
+    await expect(
+      guest.locator('iframe[title="Internet Archive player for Listener tape"]')
+    ).toHaveAttribute("src", "https://archive.org/embed/listener-tape");
+  } finally {
+    await guest.close();
+  }
+});
