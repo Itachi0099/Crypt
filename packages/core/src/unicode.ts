@@ -1,19 +1,10 @@
-import caseFolding from "./unicode-data/case-folding.json";
+import { mapCodePoints, toCaseFoldedKey } from "./case-folding.js";
 import confusables from "./unicode-data/confusables.json";
 
-function mapCodePoints(input: string, table: Readonly<Record<string, string>>): string {
-  return Array.from(
-    input,
-    (character) => table[String(character.codePointAt(0))] ?? character
-  ).join("");
-}
+export { toCaseFoldedKey } from "./case-folding.js";
 
 export function toNfc(raw: string): string {
   return raw.normalize("NFC");
-}
-
-export function toCaseFoldedKey(raw: string): string {
-  return mapCodePoints(raw.normalize("NFKC"), caseFolding).normalize("NFKC");
 }
 
 export function toSkeletonKey(raw: string): string {

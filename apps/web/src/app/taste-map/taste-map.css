@@ -83,6 +83,10 @@
   overflow-wrap: anywhere;
 }
 
+.taste-trail li p {
+  margin-block: 0.25rem;
+}
+
 .taste-trail li a {
   display: flex;
   width: fit-content;

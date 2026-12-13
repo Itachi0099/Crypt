@@ -5,6 +5,7 @@ import { MAX_AUDIO_BYTES, MAX_AUDIO_SECONDS, type ArchiveTrack } from "@crypt/so
 import { useEffect, useRef, useState } from "react";
 import { analyzeInBrowser, audioInputName, type AudioInput } from "@/lib/browser-audio";
 import { describeError } from "@/lib/client-api";
+import { compareCandidates, comparisonStatus } from "@/lib/compare-candidates";
 
 export const trackKey = (track: ArchiveTrack) => JSON.stringify([track.archiveId, track.file]);
 export const maxCandidates = 6;
@@ -94,25 +95,42 @@ export function AudioLab({
         reference.type === "archive"
           ? await trackFeatures(reference.track, signal)
           : await analyzeInBrowser(reference, signal);
+      signal.throwIfAborted();
       setSummary(base);
       const eligible = candidates.filter(
         (track) => reference.type === "local" || trackKey(reference.track) !== trackKey(track)
       );
-      for (const [index, track] of eligible.entries()) {
-        signal.throwIfAborted();
-        setStatus(`Analyzing candidate ${index + 1} of ${eligible.length}…`);
-        try {
-          const features = await trackFeatures(track, signal);
-          const { score } = compareAudio(base, features);
-          setMatches((previous) =>
-            [...previous, { track, score, features }].sort((a, b) => b.score - a.score)
-          );
-        } catch (error) {
-          if (signal.aborted) break;
-          setIssues((previous) => [...previous, `${track.title}: ${describeError(error)}`]);
+      let completed = 0;
+      let succeeded = 0;
+      if (eligible.length)
+        setStatus(`Reference analyzed. Comparing 0 of ${eligible.length} candidates…`);
+      await compareCandidates(
+        eligible,
+        signal,
+        (track) => trackFeatures(track, signal),
+        (track, result) => {
+          completed++;
+          if (result.status === "fulfilled") {
+            succeeded++;
+            const features = result.value;
+            const { score } = compareAudio(base, features);
+            setMatches((previous) =>
+              [...previous, { track, score, features }].sort(
+                (a, b) => b.score - a.score || trackKey(a.track).localeCompare(trackKey(b.track))
+              )
+            );
+          } else {
+            setIssues((previous) => [
+              ...previous,
+              `${track.title}: ${describeError(result.reason)}`,
+            ]);
+          }
+          setStatus(`Reference analyzed. Comparing ${completed} of ${eligible.length} candidates…`);
         }
-      }
-      setStatus(signal.aborted ? "Analysis stopped." : "Analysis complete.");
+      );
+      setStatus(
+        signal.aborted ? "Analysis stopped." : comparisonStatus(succeeded, eligible.length)
+      );
     } catch (error) {
       if (!signal.aborted) setIssues([describeError(error)]);
       setStatus(signal.aborted ? "Analysis stopped." : "");

@@ -3,18 +3,35 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
-import { MAX_TASTE_SEED_LENGTH, MAX_TASTE_SEEDS, tasteSeedHref, tasteSeeds } from "@/lib/taste-map";
+import { MAX_TASTE_SEED_LENGTH, MAX_TASTE_SEEDS, tasteSeedHref } from "@/lib/taste-map";
 
 export function TasteMapStarter() {
   const [seeds, setSeeds] = useState<string[]>();
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const data = new FormData(event.currentTarget);
-    const names = tasteSeeds(data.getAll("artist").map(String));
-    setSeeds(names);
-    setError(names.length ? "" : "Enter at least one artist you listen to.");
+    const values = new FormData(event.currentTarget).getAll("artist").map(String);
+    if (!values.some((value) => value.trim())) {
+      setSeeds([]);
+      setError("Enter at least one artist you listen to.");
+      return;
+    }
+    setLoading(true);
+    setError("");
+    try {
+      // Keep the shared Unicode folding tables off the initial Taste Map route.
+      const { tasteSeeds } = await import("@/lib/taste-map-seeds");
+      const names = tasteSeeds(values);
+      setSeeds(names);
+      if (!names.length) setError("Enter at least one artist you listen to.");
+    } catch {
+      setSeeds([]);
+      setError("Couldn’t prepare these starting points. Try again.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -37,8 +54,9 @@ export function TasteMapStarter() {
             </label>
           ))}
         </div>
-        <button type="submit" className="studio-cta">
-          Show starting points <ArrowRight size={16} aria-hidden="true" />
+        <button type="submit" className="studio-cta" disabled={loading}>
+          {loading ? "Preparing starting points…" : "Show starting points"}{" "}
+          <ArrowRight size={16} aria-hidden="true" />
         </button>
         {error && (
           <p id="taste-error" role="alert">

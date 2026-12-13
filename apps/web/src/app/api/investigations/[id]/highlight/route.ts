@@ -86,6 +86,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
         "X-Crypt-Highlight": encodeURIComponent(
           JSON.stringify({
             track: track.title.slice(0, 240),
+            release: track.release.slice(0, 240),
             artist: track.creator.slice(0, 180),
             sourceUrl: track.sourceUrl,
             licenseUrl: track.licenseUrl,

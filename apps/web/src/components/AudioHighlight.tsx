@@ -1,11 +1,12 @@
 "use client";
 
 import type { ListeningLink } from "@crypt/source-adapters";
-import { AudioLines, ArrowUpRight, Play, Search } from "lucide-react";
-import { useEffect, useRef, useState, type SyntheticEvent } from "react";
+import { ArrowUpRight, Play, Search } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { archiveEmbedUrl } from "@/lib/discovery-record";
 import { ArchivePlayerFrame } from "./ArchivePlayerFrame";
 import { BandcampPlayer } from "./BandcampPlayer";
+import { RecordDeck } from "./RecordDeck";
 
 export interface HighlightRecord {
   id: string;
@@ -24,12 +25,11 @@ interface ListeningOptions {
 interface HighlightInfo {
   track: string;
   artist: string;
+  release?: string;
   start: number;
   duration: number;
-  scanned: number;
   sourceUrl: string;
   licenseUrl: string;
-  matched: boolean;
 }
 
 export function canRequestHighlight(record: HighlightRecord) {
@@ -103,11 +103,6 @@ function ListeningDestinations({ options }: { options: ListeningOptions }) {
   );
 }
 
-function timestamp(seconds: number) {
-  const whole = Math.floor(seconds);
-  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
-}
-
 export function CatalogSourceLink({
   record,
   compact,
@@ -129,6 +124,10 @@ export function CatalogSourceLink({
 }
 
 export function AudioHighlight({ runId, record }: { runId: string; record: HighlightRecord }) {
+  return <RecordHighlight key={JSON.stringify([runId, record.id])} runId={runId} record={record} />;
+}
+
+function RecordHighlight({ runId, record }: { runId: string; record: HighlightRecord }) {
   const [clip, setClip] = useState<{ url: string; info: HighlightInfo }>();
   const [busy, setBusy] = useState(false);
   const [options, setOptions] = useState<ListeningOptions>();
@@ -136,7 +135,6 @@ export function AudioHighlight({ runId, record }: { runId: string; record: Highl
   const [archiveOpen, setArchiveOpen] = useState(false);
   const request = useRef<AbortController | null>(null);
   const objectUrl = useRef<string | undefined>(undefined);
-  const started = useRef(false);
   const findable = canFindListeningOptions(record);
   const archive = record.sourceName === "Internet Archive";
   const archivePlayer =
@@ -180,7 +178,6 @@ export function AudioHighlight({ runId, record }: { runId: string; record: Highl
       if (controller.signal.aborted) return;
       const url = URL.createObjectURL(blob);
       objectUrl.current = url;
-      started.current = false;
       setClip({ url, info });
     } catch (error) {
       if (!controller.signal.aborted) {
@@ -192,12 +189,6 @@ export function AudioHighlight({ runId, record }: { runId: string; record: Highl
       if (request.current === controller) request.current = null;
       if (!controller.signal.aborted) setBusy(false);
     }
-  }
-
-  function playWhenReady(event: SyntheticEvent<HTMLAudioElement>) {
-    if (started.current) return;
-    started.current = true;
-    void event.currentTarget.play().catch(() => {});
   }
 
   if (record.sourceName === "Bandcamp" && ["Track", "Release"].includes(record.kind))
@@ -217,23 +208,17 @@ export function AudioHighlight({ runId, record }: { runId: string; record: Highl
             {archiveOpen ? "Close Archive player" : "Play here with Internet Archive"}
           </button>
         )}
-        {clip ? (
-          <span className="studio-label">
-            <AudioLines size={15} aria-hidden="true" /> Crypt highlight
-          </span>
-        ) : (
-          (!options || options.temporary) && (
-            <button type="button" className="highlight-play" onClick={load} disabled={busy}>
-              <Search size={14} aria-hidden="true" />
-              {busy
-                ? "Checking audio…"
-                : options?.temporary
-                  ? "Check again"
-                  : archive
-                    ? "Find a highlight"
-                    : "Find audio"}
-            </button>
-          )
+        {!clip && (!options || options.temporary) && (
+          <button type="button" className="highlight-play" onClick={load} disabled={busy}>
+            <Search size={14} aria-hidden="true" />
+            {busy
+              ? "Checking audio…"
+              : options?.temporary
+                ? "Check again"
+                : archive
+                  ? "Find a highlight"
+                  : "Find audio"}
+          </button>
         )}
         <CatalogSourceLink record={record} />
       </div>
@@ -254,64 +239,17 @@ export function AudioHighlight({ runId, record }: { runId: string; record: Highl
           <ListeningDestinations options={options} />
         ))}
       {clip && (
-        <div className="highlight-player">
-          <p className="highlight-title">
-            <bdi>{clip.info.track}</bdi>
-            {clip.info.artist && (
-              <>
-                {" "}
-                · <bdi>{clip.info.artist}</bdi>
-              </>
-            )}
-          </p>
-          <audio
-            className="highlight-audio"
-            aria-label={`Highlight from ${clip.info.track}`}
-            controls
-            preload="auto"
-            src={clip.url}
-            onCanPlay={playWhenReady}
-            onPlay={(event) => {
-              const current = event.currentTarget;
-              document.querySelectorAll<HTMLAudioElement>(".highlight-audio").forEach((player) => {
-                if (player !== current) player.pause();
-              });
-            }}
-            onError={() =>
-              setNotice(
-                "This browser could not play the highlight. Open the original recording instead."
-              )
-            }
-          />
-          <div className="highlight-caption">
-            <span>
-              {timestamp(clip.info.start)} in the recording ·{" "}
-              {clip.info.duration.toFixed(clip.info.duration % 1 ? 1 : 0)}s excerpt
-            </span>
-            <span>
-              {clip.info.matched ? "Matched by title and artist · " : ""}Analyzed first{" "}
-              {timestamp(clip.info.scanned)}
-            </span>
-            <div className="highlight-actions">
-              <a
-                className="inline-action"
-                href={clip.info.sourceUrl}
-                target="_blank"
-                rel="noopener"
-              >
-                Original Archive recording
-              </a>
-              <a
-                className="inline-action"
-                href={clip.info.licenseUrl}
-                target="_blank"
-                rel="noopener"
-              >
-                License
-              </a>
-            </div>
-          </div>
-        </div>
+        <RecordDeck
+          key={clip.url}
+          audioUrl={clip.url}
+          title={clip.info.track}
+          artist={clip.info.artist}
+          release={clip.info.release}
+          sourceUrl={clip.info.sourceUrl}
+          licenseUrl={clip.info.licenseUrl}
+          start={clip.info.start}
+          excerptSeconds={clip.info.duration}
+        />
       )}
     </div>
   );

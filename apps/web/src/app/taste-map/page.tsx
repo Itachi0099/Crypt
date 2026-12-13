@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { ArrowRight, ArrowUpRight, Compass } from "lucide-react";
 import Link from "next/link";
 import { TasteMapStarter } from "@/components/TasteMapStarter";
+import { netlabelTrail } from "./curated-trail";
 import "./taste-map.css";
 
 export const metadata: Metadata = { title: "Taste Map · Crypt" };
@@ -11,7 +12,7 @@ export default function TasteMapPage() {
     <div className="taste-page">
       <header className="taste-intro">
         <p className="studio-label">
-          <Compass size={15} aria-hidden="true" /> SymphonyGraph
+          <Compass size={15} aria-hidden="true" /> CRYPT starter
         </p>
         <h1 className="page-title">Taste Map</h1>
         <p>Start with music you know, then find somewhere new to dig. No account needed.</p>
@@ -20,36 +21,41 @@ export default function TasteMapPage() {
       <div className="taste-grid">
         <TasteMapStarter />
         <section className="taste-panel" aria-labelledby="taste-preset-title">
-          <p className="studio-label">Curated trail · Experimental electronic</p>
-          <h2 id="taste-preset-title">Follow a netlabel</h2>
+          <p className="studio-label">Hand-curated · Real catalog records</p>
+          <h2 id="taste-preset-title">{netlabelTrail.title}</h2>
+          <p>{netlabelTrail.description}</p>
           <ol className="taste-trail">
-            <li>
-              <bdi>sgnl_fltr</bdi> · <cite>Mtnada E.P.</cite>
-              <a className="studio-link" href="https://archive.org/details/YkYk017">
-                Hear the starting release <ArrowUpRight size={14} aria-hidden="true" />
-              </a>
-            </li>
-            <li>
-              <bdi>Yuki Yaki</bdi>
-              <a className="studio-link" href="https://netlabelarchive.org/2009/07/29/ykyk017/">
-                See the label credit <ArrowUpRight size={14} aria-hidden="true" />
-              </a>
-            </li>
-            <li>
-              <bdi>Zofa</bdi> · <cite>Private</cite>
-              <a className="studio-link" href="https://www.discogs.com/release/604776">
-                See the same-label release <ArrowUpRight size={14} aria-hidden="true" />
-              </a>
-            </li>
+            {netlabelTrail.steps.map(({ credit, release, evidence, source, href }) => (
+              <li key={href}>
+                <bdi>{credit}</bdi>
+                {release && (
+                  <>
+                    {" "}
+                    · <cite>{release}</cite>
+                  </>
+                )}
+                <p>{evidence}</p>
+                <a className="studio-link" href={href}>
+                  {source} <ArrowUpRight size={14} aria-hidden="true" />
+                </a>
+              </li>
+            ))}
           </ol>
-          <p>Connected by the label credit, not by a claim that the two releases sound alike.</p>
+          <p>{netlabelTrail.takeaway}</p>
+          <a
+            className="studio-link"
+            href="https://github.com/Itachi0099/Crypt/issues/new?template=suggest-source.yml"
+          >
+            Help improve this trail on GitHub
+            <ArrowUpRight size={14} aria-hidden="true" />
+          </a>
         </section>
       </div>
 
       <section className="taste-panel taste-more" aria-labelledby="taste-universe-title">
         <div>
-          <h2 id="taste-universe-title">Explore your full music universe</h2>
-          <p>Open SymphonyGraph for its 3D presets or import your own CSV or JSON.</p>
+          <h2 id="taste-universe-title">Explore your collection in SymphonyGraph</h2>
+          <p>SymphonyGraph is a separate app for 3D presets and CSV or JSON imports.</p>
         </div>
         <a className="studio-link" href="https://music-taste-graph.vercel.app/">
           Open SymphonyGraph <ArrowUpRight size={16} aria-hidden="true" />

@@ -6,7 +6,8 @@ save discoveries to the vault.
 
 The [hosted review site](https://crypt-review.vercel.app) is a preview. See the
 [verification report](docs/R0_COMPLETION_REPORT.md) for CI evidence and open
-release checks.
+release checks. The legacy `v0.1.0-preview.1` tag identifies commit `6db3ac8`
+only; it does not cover later preview changes or mark an R0 freeze.
 
 The demo mode uses a labeled fictional catalog. Sound scores use overlap between catalog tags.
 The other ranking signals are name collision count, inverse listener counts,
@@ -15,7 +16,8 @@ threshold determines which claims are eligible for the graph and rankings.
 
 ## Taste Map starter
 
-Open `/taste-map` from the CRYPT homepage for a curated netlabel trail or enter
+Open `/taste-map` from the CRYPT homepage for a hand-curated trail of real
+catalog records, distinct from live search and the fictional demo, or enter
 up to three artist names. Picking a name prefills an artist search, but CRYPT
 only queries its catalog providers once you submit that search. Names are not
 automatically treated as verified identities. No Spotify account is needed.
