@@ -52,6 +52,9 @@ export default async function HomePage() {
             <Link href="/discover" className="studio-cta">
               Start digging <ArrowRight size={18} aria-hidden="true" />
             </Link>
+            <Link href="/taste-map" className="studio-link">
+              Explore a taste map <ArrowUpRight size={15} aria-hidden="true" />
+            </Link>
             <Link href={latest ? `/graph?run=${latest.id}` : "/graph"} className="studio-link">
               Open discovery graph <ArrowUpRight size={15} aria-hidden="true" />
             </Link>

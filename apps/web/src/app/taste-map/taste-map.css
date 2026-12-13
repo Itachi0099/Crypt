@@ -1,0 +1,103 @@
+.taste-page {
+  display: grid;
+  gap: clamp(1rem, 3vw, 2rem);
+  padding-block: clamp(1rem, 4vw, 4rem);
+}
+
+.taste-intro,
+.taste-panel,
+.taste-results {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 0.75rem;
+}
+
+.taste-page p {
+  max-width: 62ch;
+  color: var(--studio-muted);
+}
+
+.taste-grid,
+.taste-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.taste-panel {
+  padding: clamp(1.1rem, 3vw, 2rem);
+  border: 1px solid var(--studio-line);
+  background: var(--studio-panel);
+  min-width: 0;
+}
+
+.taste-panel h2 {
+  font: clamp(1.6rem, 3.2vw, 2.5rem) / 1.05 var(--studio-display);
+}
+
+.taste-form {
+  display: grid;
+  justify-items: start;
+  gap: 0.85rem;
+  width: 100%;
+}
+
+.taste-fields {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: 100%;
+}
+
+.taste-fields label {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+  font-size: 0.9rem;
+}
+
+.taste-fields input {
+  width: 100%;
+  min-width: 0;
+  padding: 0.55rem;
+  color: var(--studio-text);
+  border: 1px solid var(--studio-line);
+  background: var(--studio-ground);
+}
+
+.taste-trail,
+.taste-seeds {
+  display: grid;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.taste-trail {
+  list-style: decimal;
+  padding-inline-start: 1.2rem;
+}
+
+.taste-trail li,
+.taste-seeds li {
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--studio-line);
+  overflow-wrap: anywhere;
+}
+
+.taste-trail li a {
+  display: flex;
+  width: fit-content;
+  padding-inline: 0;
+}
+
+.taste-more {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+
+@media (max-width: 760px) {
+  .taste-grid,
+  .taste-fields,
+  .taste-more {
+    grid-template-columns: 1fr;
+  }
+}

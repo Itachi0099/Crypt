@@ -35,13 +35,15 @@ type TrackList = { tracks?: ArchiveTrack[]; error?: string };
 
 export function DiscoveryExplorer({
   platformUrl,
+  initialArtist = "",
   discogsSearch,
 }: {
   platformUrl?: string;
+  initialArtist?: string;
   discogsSearch: boolean;
 }) {
-  const [query, setQuery] = useState("");
-  const [kind, setKind] = useState<SearchKind>("release");
+  const [query, setQuery] = useState(initialArtist);
+  const [kind, setKind] = useState<SearchKind>(initialArtist ? "artist" : "release");
   const [audioOnly, setAudioOnly] = useState(false);
   const [current, setCurrent] = useState<Query>();
   const [sources, setSources] = useState<SourceResults[]>([]);
@@ -268,6 +270,12 @@ export function DiscoveryExplorer({
             className="panel catalog-search-panel space-y-4"
             aria-label="Search live catalogs"
           >
+            {initialArtist && (
+              <p className="muted">
+                From Taste Map. Look for a release or credit you recognize; a matching name alone
+                doesn’t verify an artist.
+              </p>
+            )}
             <form className="space-y-3" onSubmit={submit}>
               <div className="flex flex-wrap items-end gap-2">
                 <label className="field min-w-48 flex-1">

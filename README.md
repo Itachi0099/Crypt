@@ -13,6 +13,15 @@ The other ranking signals are name collision count, inverse listener counts,
 archive status, and distance from the starting point. The evidence confidence
 threshold determines which claims are eligible for the graph and rankings.
 
+## Taste Map starter
+
+Open `/taste-map` from the CRYPT homepage for a curated netlabel trail or enter
+up to three artist names. Picking a name prefills an artist search, but CRYPT
+only queries its catalog providers once you submit that search. Names are not
+automatically treated as verified identities. No Spotify account is needed.
+The separate SymphonyGraph app remains available for its 3D presets and
+CSV/JSON imports.
+
 ## Live discovery
 
 Open `/discover` to search MusicBrainz, Internet Archive Netlabels, Audius, and

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { DiscoveryExplorer } from "@/components/DiscoveryExplorer";
 import { configuredPlatformSearch } from "@/lib/platform-provider";
+import { normalizeTasteSeed } from "@/lib/taste-map";
 import "./discover.css";
 
 export const metadata: Metadata = {
@@ -10,13 +11,16 @@ export const metadata: Metadata = {
 export default async function LiveDiscoveryPage({
   searchParams,
 }: {
-  searchParams: Promise<{ platform?: string }>;
+  searchParams: Promise<{ platform?: string | string[]; artist?: string | string[] }>;
 }) {
-  const { platform } = await searchParams;
+  const { platform, artist } = await searchParams;
+  const platformUrl = typeof platform === "string" ? platform.slice(0, 700) : undefined;
+  const initialArtist = typeof artist === "string" ? normalizeTasteSeed(artist) : "";
   return (
     <DiscoveryExplorer
-      key={platform ?? ""}
-      platformUrl={platform?.slice(0, 700)}
+      key={JSON.stringify([platformUrl, initialArtist])}
+      platformUrl={platformUrl}
+      initialArtist={initialArtist}
       discogsSearch={configuredPlatformSearch().discogs}
     />
   );
