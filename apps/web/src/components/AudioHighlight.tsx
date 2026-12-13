@@ -58,7 +58,7 @@ function ListeningDestinations({ options }: { options: ListeningOptions }) {
         <p role="status">
           {options.temporary
             ? "Some listening sources could not be checked."
-            : "No in-app highlight is available."}
+            : "No verified listening link was found. Try a search below."}
         </p>
       )}
       {embeds.map(({ url }) => (
@@ -106,9 +106,11 @@ function ListeningDestinations({ options }: { options: ListeningOptions }) {
 export function CatalogSourceLink({
   record,
   compact,
+  label,
 }: {
   record: HighlightRecord;
   compact?: boolean;
+  label?: string;
 }) {
   return (
     <a
@@ -117,7 +119,7 @@ export function CatalogSourceLink({
       target="_blank"
       rel="noopener"
     >
-      {compact ? "Open source" : `Open on ${record.sourceName}`}{" "}
+      {label ?? (compact ? "Open source" : `Open on ${record.sourceName}`)}{" "}
       <ArrowUpRight size={14} aria-hidden="true" />
     </a>
   );
@@ -205,7 +207,7 @@ function RecordHighlight({ runId, record }: { runId: string; record: HighlightRe
             onClick={() => setArchiveOpen((open) => !open)}
           >
             {!archiveOpen && <Play size={14} aria-hidden="true" />}
-            {archiveOpen ? "Close Archive player" : "Play here with Internet Archive"}
+            {archiveOpen ? "Close Archive player" : "Show original player"}
           </button>
         )}
         {!clip && (!options || options.temporary) && (
@@ -216,11 +218,14 @@ function RecordHighlight({ runId, record }: { runId: string; record: HighlightRe
               : options?.temporary
                 ? "Check again"
                 : archive
-                  ? "Find a highlight"
-                  : "Find audio"}
+                  ? "Try a short highlight"
+                  : "Check listening links"}
           </button>
         )}
-        <CatalogSourceLink record={record} />
+        <CatalogSourceLink
+          record={record}
+          label={archivePlayer ? "Listen on Internet Archive" : undefined}
+        />
       </div>
       {archivePlayer && archiveOpen && (
         <ArchivePlayerFrame url={archivePlayer} name={record.name} />
@@ -233,7 +238,7 @@ function RecordHighlight({ runId, record }: { runId: string; record: HighlightRe
       {options &&
         (archivePlayer && !options.links.length ? (
           <p role="status" className="highlight-caption">
-            A short highlight is unavailable. The Archive player can play the original recording.
+            No short highlight found. Listen to the original on Internet Archive.
           </p>
         ) : (
           <ListeningDestinations options={options} />

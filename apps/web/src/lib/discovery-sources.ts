@@ -8,13 +8,13 @@ export const sourceNames = {
 } as const;
 
 export type CatalogSource = keyof typeof sourceNames;
-export type SearchKind = LiveKind | "archive";
+export type SearchKind = LiveKind | "archive" | "genre";
 type CatalogName = (typeof sourceNames)[CatalogSource];
 export type DiscoveryItem = Omit<LiveResult, "source"> & { source: CatalogName };
 export type SourceResults = { source: CatalogName; items: DiscoveryItem[]; error?: string };
 
 export function discoverySources(kind: SearchKind, by?: string, discogs = true): CatalogSource[] {
-  if (kind === "archive" || by === "archive-credit") return ["archive"];
+  if (kind === "archive" || kind === "genre" || by === "archive-credit") return ["archive"];
   if (by) return ["musicbrainz"];
   switch (kind) {
     case "release":

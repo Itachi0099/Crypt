@@ -2,6 +2,8 @@
 
 import type { ArchiveTrack, CatalogLink } from "@crypt/source-adapters";
 import { ArrowUpRight, Search, Radio } from "lucide-react";
+import Link from "next/link";
+import { knownGenre, starterGenres, suggestedGenre } from "@/lib/genre-search";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { AudioInput } from "@/lib/browser-audio";
 import { apiRequest, describeError } from "@/lib/client-api";
@@ -45,6 +47,7 @@ export function DiscoveryExplorer({
   const [query, setQuery] = useState(initialArtist);
   const [kind, setKind] = useState<SearchKind>(initialArtist ? "artist" : "release");
   const [audioOnly, setAudioOnly] = useState(false);
+  const [explicitKind, setExplicitKind] = useState(Boolean(initialArtist));
   const [current, setCurrent] = useState<Query>();
   const [sources, setSources] = useState<SourceResults[]>([]);
   const [trail, setTrail] = useState<{ pivot: ArchiveTrail; items: DiscoveryItem[] }>();
@@ -107,7 +110,7 @@ export function DiscoveryExplorer({
         if (controller.signal.aborted) return;
         setSources((previous) => [...previous.filter(({ source }) => source !== name), result]);
         setPending((previous) => previous.filter((catalog) => catalog !== source));
-        if (!retrySource && input.q && !input.by) {
+        if (!retrySource && input.q && !input.by && input.kind !== "genre") {
           const pivot =
             source === "archive"
               ? archiveTrail(result.items, input.q)
@@ -145,12 +148,18 @@ export function DiscoveryExplorer({
       setLoadError("Enter an artist, release, label, or genre.");
       return;
     }
+    const genre = !explicitKind && kind === "release" && !audioOnly ? knownGenre(q) : undefined;
+    if (genre) {
+      follow({ q: genre, kind: "genre" });
+      return;
+    }
     void search({ q, kind, audio: audioOnly && (kind === "archive" || kind === "release") });
   }
 
   function follow(input: Query) {
     setQuery(input.q);
     setKind(input.kind);
+    setExplicitKind(true);
     setAudioOnly(Boolean(input.audio));
     void search(input);
   }
@@ -244,6 +253,7 @@ export function DiscoveryExplorer({
     setQueuing(false);
   }
 
+  const correction = (kind === "release" || kind === "genre") && suggestedGenre(query);
   return (
     <div className="space-y-6">
       <header className="catalog-page-heading flex flex-wrap items-end justify-between gap-4">
@@ -253,8 +263,8 @@ export function DiscoveryExplorer({
           </p>
           <h1 className="page-title">Discover underground music</h1>
           <p className="muted">
-            Search artists, releases, and labels. Follow catalog connections or compare recordings
-            by sound.
+            Start with a genre, an artist, or a release. Follow catalog connections once you find
+            something you want to dig into.
           </p>
         </div>
         <a
@@ -279,6 +289,38 @@ export function DiscoveryExplorer({
                 doesn’t verify an artist.
               </p>
             )}
+            {!initialArtist && (
+              <div className="space-y-3" aria-label="Start with a genre or trail">
+                <p className="studio-label">Pick a genre</p>
+                <div className="flex flex-wrap gap-2">
+                  {starterGenres.map((genre) => (
+                    <button
+                      key={genre}
+                      type="button"
+                      className="button"
+                      aria-pressed={current?.kind === "genre" && current.q === genre}
+                      onClick={() => follow({ q: genre, kind: "genre" })}
+                    >
+                      {genre}
+                    </button>
+                  ))}
+                </div>
+                <div className="flex flex-wrap gap-x-4 gap-y-2 text-sm">
+                  <Link className="inline-action" href="/taste-map#taste-preset-title">
+                    Try a real trail
+                  </Link>
+                  <a
+                    className="inline-action"
+                    href="https://archive.org/details/YkYk017"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Listen on Internet Archive · sgnl_fltr · Mtnada E.P.{" "}
+                    <ArrowUpRight size={14} aria-hidden="true" className="inline" />
+                  </a>
+                </div>
+              </div>
+            )}
             <form className="space-y-3" onSubmit={submit}>
               <div className="flex flex-wrap items-end gap-2">
                 <label className="field min-w-48 flex-1">
@@ -286,7 +328,7 @@ export function DiscoveryExplorer({
                   <input
                     value={query}
                     onChange={(event) => setQuery(event.target.value)}
-                    placeholder="Try dub techno or Exalot"
+                    placeholder="Try hard techno or Exalot"
                     maxLength={120}
                   />
                 </label>
@@ -294,9 +336,13 @@ export function DiscoveryExplorer({
                   Search type
                   <select
                     value={kind}
-                    onChange={(event) => setKind(event.target.value as SearchKind)}
+                    onChange={(event) => {
+                      setExplicitKind(true);
+                      setKind(event.target.value as SearchKind);
+                    }}
                   >
                     <option value="release">Releases</option>
+                    <option value="genre">Genre / style</option>
                     <option value="artist">Artists</option>
                     <option value="track">Tracks</option>
                     <option value="label">Labels</option>
@@ -316,6 +362,20 @@ export function DiscoveryExplorer({
                   {loading ? "Searching…" : "Search live catalogs"}
                 </button>
               </div>
+              {correction && (
+                <button
+                  type="button"
+                  className="button"
+                  onClick={() => follow({ q: correction, kind: "genre" })}
+                >
+                  Did you mean {correction}?
+                </button>
+              )}
+              {kind === "genre" && (
+                <p className="muted text-sm">
+                  Matches come from Internet Archive netlabel tags, not titles or inferred sound.
+                </p>
+              )}
               {(kind === "archive" || kind === "release") && (
                 <label className="flex items-center gap-2 text-sm text-zinc-300">
                   <input
@@ -347,8 +407,8 @@ export function DiscoveryExplorer({
               )}
             </div>
           </section>
-          <DiscoveryFinds finds={discoveryFinds(sources, trail)} />
-          {!platformUrl && <PlatformLookup />}
+          {current?.kind !== "genre" && <DiscoveryFinds finds={discoveryFinds(sources, trail)} />}
+          {!platformUrl && current?.kind !== "genre" && <PlatformLookup />}
           {catalogs.length > 1 && (
             <div
               className="flex flex-wrap gap-2"
@@ -469,6 +529,13 @@ export function DiscoveryExplorer({
                           {item.licenseUrl ? "Audio eligible" : item.kind}
                         </span>
                       </div>
+                      {current?.kind === "genre" &&
+                        source === sourceNames.archive &&
+                        item.tags[0] && (
+                          <p className="muted text-sm">
+                            Tagged <bdi>{item.tags[0]}</bdi> by Internet Archive.
+                          </p>
+                        )}
                       {item.tags.length > 0 && (
                         <div className="flex flex-wrap gap-1.5">
                           {[...new Set(item.tags)].map((tag) => (
@@ -492,7 +559,7 @@ export function DiscoveryExplorer({
                           target="_blank"
                           rel="noreferrer"
                         >
-                          Open source record
+                          {itemId ? "Listen on Internet Archive" : "Open source record"}
                         </a>
                         {item.source === "MusicBrainz" && (
                           <ExcavateButton

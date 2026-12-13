@@ -79,13 +79,16 @@ const indexedLicenses = ["by/3.0", "by/4.0", "by-sa/3.0", "by-sa/4.0", "zero/1.0
 export async function searchInternetArchive(
   query: string,
   artistCredit = false,
-  audioOnly = false
+  audioOnly = false,
+  subjectOnly = false
 ): Promise<LiveResult[]> {
   const search = new URL("/advancedsearch.php", endpoint);
   const term = quoteSearch(query);
-  const matches = artistCredit
-    ? `creator:${term}`
-    : `(title:${term} OR creator:${term} OR subject:${term})`;
+  const matches = subjectOnly
+    ? `subject:${term}`
+    : artistCredit
+      ? `creator:${term}`
+      : `(title:${term} OR creator:${term} OR subject:${term})`;
   const criteria = ["collection:netlabels", "mediatype:audio"];
   if (query) criteria.push(matches);
   if (audioOnly) criteria.push(`(${indexedLicenses.join(" OR ")})`);
@@ -101,9 +104,21 @@ export async function searchInternetArchive(
   return parsed.data.response.docs.flatMap((entry) => {
     const value = archiveItem.safeParse(entry);
     if (!value.success) return [];
+    const tags = archiveSubjects(value.data.subject);
+    const matched =
+      subjectOnly && tags.find((tag) => tag.toLowerCase() === query.trim().toLowerCase());
+    if (subjectOnly && !matched) return [];
     const release = toArchiveRelease(value.data);
+    if (matched) release.tags = [matched, ...tags.filter((tag) => tag !== matched)].slice(0, 8);
     return audioOnly && !release.licenseUrl ? [] : [release];
   });
+}
+
+function archiveSubjects(subject: z.infer<typeof text>) {
+  return toStrings(subject)
+    .flatMap((tag) => tag.split(";"))
+    .map((tag) => tag.trim())
+    .filter(Boolean);
 }
 
 function toArchiveRelease(item: z.infer<typeof archiveItem>): LiveResult {
@@ -117,11 +132,7 @@ function toArchiveRelease(item: z.infer<typeof archiveItem>): LiveResult {
     credits: toStrings(creator).slice(0, 6),
     related: [],
     date: toStrings(date)[0],
-    tags: toStrings(subject)
-      .flatMap((tag) => tag.split(";"))
-      .map((tag) => tag.trim())
-      .filter(Boolean)
-      .slice(0, 8),
+    tags: archiveSubjects(subject).slice(0, 8),
     archivedReleaseId: identifier,
     licenseUrl: catalogLicense(licenseurl),
   };

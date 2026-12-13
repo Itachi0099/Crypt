@@ -130,10 +130,10 @@ test("opens the official Archive player when a release has no short highlight", 
   );
   await page.goto("/investigate?run=archive-fixture");
   await expect(page.getByText("1 completed · 0 findings")).toBeVisible();
-  await page.getByRole("button", { name: "Find a highlight" }).click();
-  await expect(page.getByText("A short highlight is unavailable.", { exact: false })).toBeVisible();
+  await page.getByRole("button", { name: "Try a short highlight" }).click();
+  await expect(page.getByText("No short highlight found.", { exact: false })).toBeVisible();
 
-  await page.getByRole("button", { name: "Play here with Internet Archive" }).click();
+  await page.getByRole("button", { name: "Show original player" }).click();
   const player = page.locator('iframe[title="Internet Archive player for Yukon Jack Attack"]');
   await expect(player).toHaveAttribute("src", `https://archive.org/embed/${item}`);
   await page.getByRole("button", { name: "Close Archive player" }).click();
@@ -189,7 +189,7 @@ for (const playable of [true, false]) {
     await page.setViewportSize({ width: playable ? 1100 : 375, height: 812 });
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/investigate?run=deck-test");
-    await page.getByRole("button", { name: "Find a highlight" }).click();
+    await page.getByRole("button", { name: "Try a short highlight" }).click();
     const deck = page.getByRole("region", { name: "Amber Groove" });
     await expect(deck.getByText("Fixture Artist")).toBeVisible();
     await expect(deck.getByText(deckFixture.name, { exact: true })).toBeVisible();

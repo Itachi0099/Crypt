@@ -112,3 +112,31 @@ describe("catalog provenance", () => {
     expect(fetcher.mock.calls.map(([url]) => url.hostname)).toEqual(["archive.org", "archive.org"]);
   });
 });
+
+it("only returns releases with exact Archive subject evidence in genre search", async () => {
+  const fetch_ = vi.fn(async (_url: URL) =>
+    Response.json({
+      response: {
+        docs: [
+          { identifier: "fixture-title", title: "Hard Techno", subject: ["Ambient"] },
+          {
+            identifier: "fixture-phrase",
+            title: "Unrelated",
+            subject: ["Hard Techno Compilation"],
+          },
+          {
+            identifier: "fixture-tag",
+            title: "Underground EP",
+            subject: "Acid; Archive; hArD tEcHnO; Electronic",
+          },
+        ],
+      },
+    })
+  );
+  vi.stubGlobal("fetch", fetch_);
+  const result = await searchInternetArchive("hard techno", false, false, true);
+  expect(fetch_.mock.calls[0]?.[0].searchParams.get("q")).toBe(
+    'collection:netlabels AND mediatype:audio AND subject:"hard techno"'
+  );
+  expect(result.map((item) => [item.id, item.tags[0]])).toEqual([["fixture-tag", "hArD tEcHnO"]]);
+});
