@@ -140,6 +140,81 @@ test("opens the official Archive player when a release has no short highlight", 
   await expect(player).toHaveCount(0);
 });
 
+const deckFixture = {
+  id: "record-deck-fixture",
+  name: "Sleeve Notes EP",
+  sourceName: "Internet Archive",
+  sourceUrl: "https://archive.org/details/record-deck-fixture",
+  kind: "Release",
+};
+
+for (const playable of [true, false]) {
+  test(`record deck ${playable ? "tracks real playback" : "keeps the source when audio fails"}`, async ({
+    page,
+  }) => {
+    await page.route("**/api/investigations/deck-test", (route) =>
+      route.fulfill({
+        json: {
+          id: "deck-test",
+          title: deckFixture.name,
+          state: "completed",
+          dataOrigin: "real",
+          completedTasks: 1,
+          failedTasks: 0,
+          tasks: [],
+          findings: [],
+          targetCatalog: deckFixture,
+        },
+      })
+    );
+    await page.route("**/api/investigations/deck-test/highlight?*", (route) =>
+      route.fulfill({
+        body: playable ? wav(180) : Buffer.from("invalid recording"),
+        contentType: "audio/wav",
+        headers: {
+          "X-Crypt-Highlight": encodeURIComponent(
+            JSON.stringify({
+              track: "Amber Groove",
+              artist: "Fixture Artist",
+              release: deckFixture.name,
+              sourceUrl: deckFixture.sourceUrl,
+              licenseUrl: "https://creativecommons.org/licenses/by/4.0/",
+              start: 42,
+              duration: 4,
+            })
+          ),
+        },
+      })
+    );
+    await page.setViewportSize({ width: playable ? 1100 : 375, height: 812 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/investigate?run=deck-test");
+    await page.getByRole("button", { name: "Find a highlight" }).click();
+    const deck = page.getByRole("region", { name: "Amber Groove" });
+    await expect(deck.getByText("Fixture Artist")).toBeVisible();
+    await expect(deck.getByText(deckFixture.name, { exact: true })).toBeVisible();
+    await expect(
+      deck.getByRole("link", { name: "Open original on Internet Archive" })
+    ).toHaveAttribute("href", deckFixture.sourceUrl);
+    if (!playable) {
+      await expect(deck.getByRole("status")).toHaveText("Can’t play this highlight here");
+      await expect(deck).toHaveAttribute("data-playback", "error");
+      await expect(deck.getByRole("button", { name: "Play highlight" })).toBeDisabled();
+      return;
+    }
+    await expect(deck.getByRole("status")).toHaveText("Ready to play");
+    await expect(deck).toHaveAttribute("data-playback", "ready");
+    await deck.getByRole("button", { name: "Play highlight" }).click();
+    await expect(deck).toHaveAttribute("data-playback", "playing");
+    await expect(deck.getByRole("status")).toHaveText("Now playing");
+    const screenshot = process.env.CRYPT_DECK_SCREENSHOT;
+    if (screenshot) await deck.screenshot({ path: screenshot });
+    await deck.getByRole("button", { name: "Pause highlight" }).click();
+    await expect(deck.getByRole("status")).toHaveText("Paused");
+    await expect(deck).toHaveAttribute("data-playback", "paused");
+  });
+}
+
 test("shows Archive results while MusicBrainz is busy and retries only MusicBrainz", async ({
   page,
 }) => {

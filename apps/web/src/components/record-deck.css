@@ -1,0 +1,217 @@
+.record-deck {
+  display: grid;
+  grid-template-columns: minmax(7rem, 10rem) minmax(0, 1fr);
+  align-items: center;
+  gap: 1.1rem;
+  padding: clamp(0.85rem, 3cqw, 1.3rem);
+  border: 1px solid #71513a;
+  background: radial-gradient(ellipse at 12% 0%, #342318, transparent 54%), #191511;
+  border-radius: 0.7rem;
+  container-type: inline-size;
+}
+
+.record-deck-art {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  max-width: 10rem;
+  aspect-ratio: 1;
+}
+
+.record-deck-sleeve {
+  position: absolute;
+  z-index: 1;
+  inset: 12% 30% 12% 1%;
+  display: grid;
+  align-content: end;
+  gap: 0.25rem;
+  padding: 9%;
+  color: #f4ddc4;
+  background: linear-gradient(145deg, #593525, #261810 67%);
+  border: 1px solid #815b42;
+  box-shadow: 0 0.35rem 0.65rem #0007;
+  font-family: var(--studio-display);
+  font-size: clamp(0.85rem, 4cqw, 1.5rem);
+  letter-spacing: 0.08em;
+}
+
+.record-deck-sleeve small {
+  font:
+    650 0.4rem/1.2 ui-monospace,
+    monospace;
+  letter-spacing: 0.12em;
+}
+
+.record-deck-vinyl {
+  position: absolute;
+  inset: 13% 14% 13%;
+  display: grid;
+  place-items: center;
+  transform: translateX(-6%);
+  border: 1px solid #62564f;
+  border-radius: 50%;
+  background: repeating-radial-gradient(
+    circle,
+    #212021 0 1px,
+    #353034 2px,
+    #151415 4px,
+    #232122 5px
+  );
+  transition: transform 420ms ease;
+}
+
+.record-deck-vinyl span {
+  width: 35%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 32deg,
+    #b97341 0 25%,
+    #e8b884 25% 50%,
+    #7e4937 50% 75%,
+    #c17d4e 75%
+  );
+  outline: 1px solid #171210;
+  animation: record-deck-spin 3s linear infinite;
+  animation-play-state: paused;
+}
+
+.record-deck-arm {
+  position: absolute;
+  z-index: 2;
+  top: 13%;
+  right: 2%;
+  width: 32%;
+  height: 4%;
+  transform: rotate(-70deg);
+  transform-origin: right center;
+  border-radius: 20% 30% 20% 20%;
+  background: #cda983;
+  box-shadow: 0 0.15rem 0.2rem #0008;
+  transition: transform 260ms ease;
+}
+
+.record-deck[data-playback="playing"] .record-deck-vinyl,
+.record-deck[data-playback="paused"] .record-deck-vinyl {
+  transform: translateX(29%);
+}
+
+.record-deck[data-playback="playing"] .record-deck-arm {
+  transform: rotate(-38deg);
+}
+
+.record-deck[data-playback="playing"] .record-deck-vinyl span {
+  animation-play-state: running;
+}
+
+.record-deck-content {
+  display: grid;
+  min-width: 0;
+  gap: 0.35rem;
+}
+.record-deck-content h3 {
+  font: clamp(1.35rem, 7cqw, 2rem) / 1.05 var(--studio-display);
+  overflow-wrap: anywhere;
+}
+
+.record-deck-credit,
+.record-deck-source {
+  color: var(--studio-muted);
+  font-size: 0.78rem;
+  overflow-wrap: anywhere;
+}
+
+.record-deck-controls {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.25rem;
+}
+
+.record-deck-play {
+  display: grid;
+  place-items: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  border-radius: 50%;
+  color: var(--studio-ground);
+  background: var(--studio-accent);
+}
+
+.record-deck-play:disabled {
+  opacity: 0.45;
+}
+.record-deck-play:focus-visible,
+.record-deck-progress input:focus-visible {
+  outline: 2px solid #ffe3c4;
+  outline-offset: 3px;
+}
+.record-deck-progress input {
+  display: block;
+  width: 100%;
+  accent-color: var(--studio-accent);
+}
+
+.record-deck-times {
+  display: flex;
+  justify-content: space-between;
+  color: var(--studio-muted);
+  font-size: 0.68rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.record-deck-status {
+  color: var(--studio-accent);
+  font-size: 0.77rem;
+  font-weight: 700;
+}
+.record-deck-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.8rem;
+}
+.record-deck-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+}
+@keyframes record-deck-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (max-width: 560px) {
+  .record-deck {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.45rem;
+  }
+  .record-deck-art {
+    max-width: 6.3rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .record-deck-vinyl,
+  .record-deck-arm {
+    transition: none;
+  }
+  .record-deck-vinyl span {
+    animation: none;
+  }
+}
+
+.audio-highlight {
+  container: record-highlight / inline-size;
+}
+
+@container record-highlight (max-width: 380px) {
+  .record-deck {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.45rem;
+  }
+  .record-deck-art {
+    max-width: 6.3rem;
+  }
+}
