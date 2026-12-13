@@ -9,7 +9,7 @@ import { configuredPlatformSearch, searchNativePlatform } from "@/lib/platform-p
 
 const querySchema = z.object({
   q: z.string().trim().max(120).default(""),
-  kind: z.enum(["artist", "track", "release", "label", "archive"]).default("release"),
+  kind: z.enum(["artist", "track", "release", "label", "archive", "genre"]).default("release"),
   by: z.enum(["artist", "label", "archive-credit"]).optional(),
   id: z.string().uuid().optional(),
   audio: z.literal("1").optional(),
@@ -34,9 +34,14 @@ export async function GET(request: Request) {
         if (choice === "archive")
           return {
             source: name,
-            items: await searchInternetArchive(q, by === "archive-credit", Boolean(audio)),
+            items: await searchInternetArchive(
+              q,
+              by === "archive-credit",
+              Boolean(audio),
+              kind === "genre"
+            ),
           };
-        if (choice === "musicbrainz" && kind !== "archive")
+        if (choice === "musicbrainz" && kind !== "archive" && kind !== "genre")
           return {
             source: name,
             items: await searchMusicBrainz({
@@ -46,9 +51,9 @@ export async function GET(request: Request) {
                 (by === "artist" || by === "label") && id ? { id, kind: by, name: q } : undefined,
             }),
           };
-        if (choice === "audius" && kind !== "archive" && kind !== "label")
+        if (choice === "audius" && kind !== "archive" && kind !== "genre" && kind !== "label")
           return { source: name, items: await searchAudius(kind, q) };
-        if (choice === "discogs" && kind !== "archive" && kind !== "track") {
+        if (choice === "discogs" && kind !== "archive" && kind !== "genre" && kind !== "track") {
           const matches = await searchNativePlatform("discogs", kind, q);
           return {
             source: name,

@@ -1,13 +1,12 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "fluid": true,
-  "regions": [
-    "sin1"
-  ],
+  "regions": ["sin1"],
   "git": {
     "deploymentEnabled": {
       "review/crypt-refinements": false,
-      "release/crypt-record-deck": false
+      "release/crypt-record-deck": false,
+      "release/crypt-first-listen": false
     }
   }
 }
