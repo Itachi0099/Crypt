@@ -16,6 +16,11 @@ test("opens the no-login Taste Map, then prefills one explicit artist search", a
     "href",
     "https://netlabelarchive.org/2009/07/29/ykyk017/"
   );
+  await expect(page.getByText(/selected by hand, not results from a live search/)).toBeVisible();
+  await expect(page.getByRole("link", { name: "Help improve this trail on GitHub" })).toHaveAttribute(
+    "href",
+    "https://github.com/Itachi0099/Crypt/issues/new?template=suggest-source.yml"
+  );
   await expect(page.getByRole("link", { name: "Open SymphonyGraph" })).toHaveAttribute(
     "href",
     "https://music-taste-graph.vercel.app/"
@@ -24,7 +29,7 @@ test("opens the no-login Taste Map, then prefills one explicit artist search", a
   await page.getByRole("button", { name: "Show starting points" }).click();
   await expect(page.getByRole("alert").filter({ hasText: "Enter at least one" })).toBeVisible();
   await page.getByRole("textbox", { name: "Artist 1" }).fill("Damru");
-  await page.getByRole("textbox", { name: "Artist 2" }).fill(" damru ");
+  await page.getByRole("textbox", { name: "Artist 2" }).fill(" Ｄａｍｒｕ ");
   await page.getByRole("textbox", { name: "Artist 3" }).fill("Lifafa");
   await page.getByRole("button", { name: "Show starting points" }).click();
   await expect(page.getByRole("link", { name: "Search Damru" })).toHaveCount(1);

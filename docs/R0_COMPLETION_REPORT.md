@@ -4,6 +4,9 @@ The R0 plan called for a fixture-only milestone with explicit approval between p
 
 ## Verification record
 
+The legacy tag `v0.1.0-preview.1` points to `6db3ac8` only. It is not a label
+for later preview changes or a sign-off on the original R0 release gates.
+
 The hosted preview at `6db3ac8` passed [GitHub Actions run 48829320292](https://github.com/Itachi0099/Crypt/actions/runs/48829320292). That run executed lint, TypeScript checks, unit tests, a production build, PostgreSQL 16 migrations and seeded constraint tests, and the Chromium Playwright suite. Earlier local verification used PGlite and manual browser checks because the sandbox blocked native PostgreSQL and Playwright. The Actions run supplies independent PostgreSQL and Playwright evidence.
 
 | Area                                    | Evidence and remaining scope                                                                                                                                                      |

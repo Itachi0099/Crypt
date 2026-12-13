@@ -216,6 +216,8 @@ export function DiscoveryExplorer({
     ({ source }) => catalogFilter === "all" || source === sourceNames[catalogFilter]
   );
 
+  const hasResults = sources.some(({ items }) => items.length > 0);
+
   async function autoQueue() {
     setQueuing(true);
     setQueueMessage("");
@@ -374,12 +376,21 @@ export function DiscoveryExplorer({
               ))}
             </div>
           )}
-          <div aria-live="polite" className="space-y-4">
+          <div className="space-y-4">
+            <p role="status" className="sr-only">
+              {!current
+                ? ""
+                : loading
+                  ? hasResults
+                    ? "Results are ready. More catalogs are still being checked."
+                    : "Checking catalogs."
+                  : hasResults
+                    ? "Catalog search complete. Results are ready."
+                    : "Catalog search complete. No results available."}
+            </p>
             {loading && (
-              <p className="muted" role="status">
-                {sources.some(({ items }) => items.length > 0)
-                  ? "Results are ready. Still checking "
-                  : "Checking "}
+              <p className="muted">
+                {hasResults ? "Results are ready. Still checking " : "Checking "}
                 {pending.map((source) => sourceNames[source]).join(", ")}…
               </p>
             )}

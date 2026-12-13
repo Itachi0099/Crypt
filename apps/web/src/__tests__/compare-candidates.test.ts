@@ -43,8 +43,8 @@ describe("bounded audio comparison", () => {
     expect(publish).not.toHaveBeenCalled();
   });
 
-  it("does not call failed or partial comparisons complete", () => {
-    expect(comparisonStatus(0, 0)).toBe("Reference analysis complete.");
+  it("distinguishes reference-only, failed, partial, and complete comparisons", () => {
+    expect(comparisonStatus(0, 0)).toBe("Analysis complete.");
     expect(comparisonStatus(0, 2)).toContain("Comparison failed: 0 of 2");
     expect(comparisonStatus(1, 2)).toContain("partly complete: 1 of 2");
     expect(comparisonStatus(2, 2)).toBe("Comparison complete: 2 of 2 candidates scored.");

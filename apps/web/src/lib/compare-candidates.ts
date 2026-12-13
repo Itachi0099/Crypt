@@ -1,3 +1,7 @@
+// Bound simultaneous Archive downloads and browser decodes while leaving room
+// below the shared proxy's per-instance limit of three requests.
+const candidateConcurrency = 2;
+
 /** Keep download/decode work bounded, without letting one failed file stop the batch. */
 export async function compareCandidates<T, R>(
   candidates: readonly T[],
@@ -18,11 +22,13 @@ export async function compareCandidates<T, R>(
       if (!signal.aborted) onSettled(candidate, result);
     }
   }
-  await Promise.all(Array.from({ length: Math.min(2, candidates.length) }, () => worker()));
+  await Promise.all(
+    Array.from({ length: Math.min(candidateConcurrency, candidates.length) }, () => worker())
+  );
 }
 
 export function comparisonStatus(succeeded: number, total: number) {
-  if (!total) return "Reference analysis complete.";
+  if (!total) return "Analysis complete.";
   const count = `${succeeded} of ${total}`;
   if (!succeeded) return `Reference analyzed. Comparison failed: ${count} candidates scored.`;
   if (succeeded < total) return `Comparison partly complete: ${count} candidates scored.`;
