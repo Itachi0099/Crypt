@@ -6,7 +6,8 @@
   ],
   "git": {
     "deploymentEnabled": {
-      "review/crypt-refinements": false
+      "review/crypt-refinements": false,
+      "release/crypt-record-deck": false
     }
   }
 }
