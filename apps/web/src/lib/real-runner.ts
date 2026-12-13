@@ -116,12 +116,12 @@ export async function createRealInvestigation(ownerId: string, ref: CatalogRef) 
         engines: Object.values(engineLabel),
       },
     });
-    for (const [priority, step] of plan.entries()) {
-      await db.investigationTask.create({
-        data: {
+    if (plan.length) {
+      await db.investigationTask.createMany({
+        data: plan.map((step, priority) => ({
           ...taskData(job.id, seed.node, step, 1),
           createdAt: new Date(now.getTime() + priority),
-        },
+        })),
       });
     }
     return job;

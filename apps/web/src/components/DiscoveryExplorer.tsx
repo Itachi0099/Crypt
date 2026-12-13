@@ -49,7 +49,8 @@ export function DiscoveryExplorer({
   const [sources, setSources] = useState<SourceResults[]>([]);
   const [trail, setTrail] = useState<{ pivot: ArchiveTrail; items: DiscoveryItem[] }>();
   const [catalogFilter, setCatalogFilter] = useState<CatalogSource | "all">("all");
-  const [loading, setLoading] = useState(false);
+  const [pending, setPending] = useState<CatalogSource[]>([]);
+  const loading = pending.length > 0;
   const [loadError, setLoadError] = useState("");
   const [tracksByItem, setTracksByItem] = useState<Record<string, TrackList>>({});
   const [openItems, setOpenItems] = useState<string[]>([]);
@@ -67,7 +68,6 @@ export function DiscoveryExplorer({
     currentSearch.current?.abort();
     const controller = new AbortController();
     currentSearch.current = controller;
-    setLoading(true);
     setLoadError("");
     if (!retrySource) {
       setSources([]);
@@ -82,6 +82,7 @@ export function DiscoveryExplorer({
     const selected = retrySource
       ? [retrySource]
       : discoverySources(input.kind, input.by, discogsSearch);
+    setPending(selected);
 
     await Promise.all(
       selected.map(async (source) => {
@@ -105,6 +106,7 @@ export function DiscoveryExplorer({
         }
         if (controller.signal.aborted) return;
         setSources((previous) => [...previous.filter(({ source }) => source !== name), result]);
+        setPending((previous) => previous.filter((catalog) => catalog !== source));
         if (!retrySource && input.q && !input.by) {
           const pivot =
             source === "archive"
@@ -116,7 +118,6 @@ export function DiscoveryExplorer({
         }
       })
     );
-    if (!controller.signal.aborted) setLoading(false);
   }
 
   async function followArchiveTrail(pivot: ArchiveTrail, audio: boolean, signal: AbortSignal) {
@@ -374,7 +375,14 @@ export function DiscoveryExplorer({
             </div>
           )}
           <div aria-live="polite" className="space-y-4">
-            {loading && <p className="muted">Looking up source records…</p>}
+            {loading && (
+              <p className="muted" role="status">
+                {sources.some(({ items }) => items.length > 0)
+                  ? "Results are ready. Still checking "
+                  : "Checking "}
+                {pending.map((source) => sourceNames[source]).join(", ")}…
+              </p>
+            )}
             {loadError && (
               <p role="alert" className="text-red-300">
                 {loadError}

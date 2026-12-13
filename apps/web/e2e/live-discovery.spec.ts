@@ -192,6 +192,9 @@ test("shows Archive results while MusicBrainz is busy and retries only MusicBrai
     await page.getByRole("textbox", { name: "Catalog search" }).fill("Archive tape");
     await page.getByRole("button", { name: "Search live catalogs" }).click();
     await expect(page.getByRole("heading", { name: "Archive tape" })).toBeVisible();
+    await expect(
+      page.getByRole("status").filter({ hasText: /Results are ready.*MusicBrainz/ })
+    ).toBeVisible();
     releaseFirstRequest();
     await page.getByRole("button", { name: "Retry MusicBrainz" }).click();
     await expect(page.getByRole("button", { name: "Retry MusicBrainz" })).toHaveCount(0);
