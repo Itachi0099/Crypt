@@ -1,12 +1,7 @@
-export const starterGenres = [
-  "Indie",
-  "Techno",
-  "Hard Techno",
-  "Dub Techno",
-  "Industrial Hardstyle",
-] as const;
+export const starterGenres = ["Indie", "Techno", "Hard Techno", "Dub Techno"] as const;
 const recognizedGenres = [
   ...starterGenres,
+  "Industrial Hardstyle",
   "Ambient",
   "Acid Techno",
   "House",

@@ -24,19 +24,22 @@ test("a first-time visitor can choose a real trail, direct listen, or evidenced 
         sources: [
           {
             source: "Internet Archive",
-            items: [
-              {
-                id: "fixture",
-                archivedReleaseId: "fixture",
-                kind: "release",
-                name: "An unexpected release",
-                source: "Internet Archive",
-                url: "https://archive.org/details/fixture",
-                credits: [],
-                related: [],
-                tags: [url.searchParams.get("q")],
-              },
-            ],
+            items:
+              url.searchParams.get("q")?.toLowerCase() === "industrial hardstyle"
+                ? []
+                : [
+                    {
+                      id: "fixture",
+                      archivedReleaseId: "fixture",
+                      kind: "release",
+                      name: "An unexpected release",
+                      source: "Internet Archive",
+                      url: "https://archive.org/details/fixture",
+                      credits: [],
+                      related: [],
+                      tags: [url.searchParams.get("q")],
+                    },
+                  ],
           },
         ],
       },
@@ -61,5 +64,10 @@ test("a first-time visitor can choose a real trail, direct listen, or evidenced 
   await page.getByRole("button", { name: "Did you mean Techno?" }).click();
   await expect(page.getByText("Tagged Techno by Internet Archive.", { exact: true })).toBeVisible();
   expect(queries.map((query) => query.searchParams.get("q"))).toEqual(["Hard Techno", "Techno"]);
+  await expect(page.getByRole("button", { name: "Industrial Hardstyle" })).toHaveCount(0);
+  await page.getByRole("textbox", { name: "Catalog search" }).fill("industrial hardstyle");
+  await page.getByRole("button", { name: "Search live catalogs" }).click();
+  await expect(page.getByText(/No releases tagged “industrial hardstyle” turned up/)).toBeVisible();
+  expect(queries.at(-1)?.searchParams.get("kind")).toBe("genre");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });

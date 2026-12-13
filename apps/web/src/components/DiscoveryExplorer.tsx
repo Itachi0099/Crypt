@@ -506,7 +506,11 @@ export function DiscoveryExplorer({
                   </div>
                 )}
                 {!error && !items.length && (
-                  <p className="muted text-sm">No matches in this source.</p>
+                  <p className="muted text-sm">
+                    {current?.kind === "genre"
+                      ? `No releases tagged “${current.q}” turned up in the Archive netlabels we searched. Try a broader style or pick a genre above.`
+                      : "No matches in this source."}
+                  </p>
                 )}
                 {items.map((item) => {
                   const itemId = item.archivedReleaseId;
