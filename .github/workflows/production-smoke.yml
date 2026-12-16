@@ -24,7 +24,15 @@ jobs:
           ref: refs/heads/main
           persist-credentials: false
 
-      - name: Check production pages and API
+      - name: Ensure FFmpeg is available
+        run: |
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update -o Acquire::Retries=3
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+
+      - name: Check production pages, API, and audio
         env:
           DEPLOYED_SHA: ${{ github.event.deployment.sha }}
+          CRYPT_AUDIO_SMOKE_FIXTURE: ${{ secrets.CRYPT_AUDIO_SMOKE_FIXTURE }}
         run: node .github/scripts/smoke-production.mjs "$DEPLOYED_SHA"
