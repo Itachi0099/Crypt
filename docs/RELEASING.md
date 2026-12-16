@@ -8,17 +8,15 @@ requests and pushes to `main`.
 ## Vercel automatic deployments
 
 Track `main` in the Production environment for the `crypt-review` project.
-The dashboard rule belongs under **Settings → Build and Deployment → Ignored
-Build Step**. Set it to this custom command to build Git pushes from `main`
-and skip other refs:
+The project uses this custom command under **Settings → Build and Deployment
+→ Ignored Build Step** to build pushes from `main` and skip other refs:
 
 ```sh
 [ "$VERCEL_GIT_COMMIT_REF" != main ]
 ```
 
-Vercel skips a build when the command returns zero. Save and verify the
-project setting before removing the legacy branch rules in
-`apps/web/vercel.json`. [Vercel documentation](https://vercel.com/docs/project-configuration/project-settings#ignored-build-step)
+Vercel skips a build when the command returns zero. Manage the branch rule
+in the project settings. [Vercel documentation](https://vercel.com/docs/project-configuration/project-settings#ignored-build-step)
 
 ## Rollback
 
