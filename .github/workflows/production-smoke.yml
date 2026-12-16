@@ -1,0 +1,30 @@
+name: Production smoke
+
+on:
+  deployment_status:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    if: >-
+      github.event.deployment_status.state == 'success' &&
+      github.event.deployment_status.environment == 'Production' &&
+      github.event.deployment_status.creator.login == 'vercel[bot]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    concurrency:
+      group: crypt-production-smoke
+      cancel-in-progress: true
+    steps:
+      - name: Checkout smoke test
+        uses: actions/checkout@v4
+        with:
+          ref: refs/heads/main
+          persist-credentials: false
+
+      - name: Check production pages and API
+        env:
+          DEPLOYED_SHA: ${{ github.event.deployment.sha }}
+        run: node .github/scripts/smoke-production.mjs "$DEPLOYED_SHA"
