@@ -130,6 +130,8 @@ test("opens the official Archive player when a release has no short highlight", 
   );
   await page.goto("/investigate?run=archive-fixture");
   await expect(page.getByText("1 completed · 0 findings")).toBeVisible();
+  const header = page.getByRole("heading", { name: "Investigation progress" }).locator("..");
+  await expect(header.getByText("REAL", { exact: true })).toHaveCount(0);
   await page.getByRole("button", { name: "Try a short highlight" }).click();
   await expect(page.getByText("No short highlight found.", { exact: false })).toBeVisible();
 

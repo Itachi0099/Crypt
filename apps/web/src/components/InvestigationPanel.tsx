@@ -126,7 +126,7 @@ export function InvestigationPanel({
         </Link>
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="page-title">{runId ? "Investigation progress" : "New investigation"}</h1>
-          {(!runId || job) && <DemoBadge origin={job?.dataOrigin ?? "demo"} />}
+          {(!runId || job?.dataOrigin === "demo") && <DemoBadge origin="demo" />}
         </div>
       </header>
       {error && (

@@ -36,3 +36,49 @@ jobs:
           DEPLOYED_SHA: ${{ github.event.deployment.sha }}
           CRYPT_AUDIO_SMOKE_FIXTURE: ${{ secrets.CRYPT_AUDIO_SMOKE_FIXTURE }}
         run: node .github/scripts/smoke-production.mjs "$DEPLOYED_SHA"
+
+  audius:
+    if: >-
+      github.event.deployment_status.state == 'success' &&
+      github.event.deployment_status.environment == 'Production' &&
+      github.event.deployment_status.creator.login == 'vercel[bot]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    concurrency:
+      group: crypt-production-audius
+      cancel-in-progress: true
+    steps:
+      - name: Checkout smoke test
+        uses: actions/checkout@v5
+        with:
+          ref: refs/heads/main
+          persist-credentials: false
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+
+      - uses: pnpm/action-setup@v6
+        with:
+          run_install: false
+
+      - name: Install Playwright workspace dependencies
+        run: pnpm --filter @crypt/web install --frozen-lockfile --ignore-scripts
+
+      - name: Install Chromium system dependencies
+        run: pnpm --filter @crypt/web exec playwright install-deps chromium
+
+      - name: Cache Playwright browsers
+        uses: actions/cache@v5
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-ubuntu-24.04-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}
+
+      - name: Install Chromium browser binaries
+        run: pnpm --filter @crypt/web exec playwright install chromium
+
+      - name: Play a real Audius track inside Crypt
+        env:
+          DEPLOYED_SHA: ${{ github.event.deployment.sha }}
+        run: node apps/web/scripts/smoke-audius.mjs "$DEPLOYED_SHA"
