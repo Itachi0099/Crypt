@@ -13,7 +13,7 @@ jobs:
       github.event.deployment_status.environment == 'Production' &&
       github.event.deployment_status.creator.login == 'vercel[bot]'
     runs-on: ubuntu-24.04
-    timeout-minutes: 4
+    timeout-minutes: 5
     concurrency:
       group: crypt-production-smoke
       cancel-in-progress: true

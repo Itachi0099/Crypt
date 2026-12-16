@@ -36,6 +36,26 @@ async function verify() {
   ]);
 }
 
+async function requestHighlight(id, owner) {
+  const url = `${origin}/api/investigations/${id}/highlight`;
+  const retryable = new Set([429, 502, 503, 504]);
+  for (let attempt = 1; ; attempt++) {
+    const response = await fetch(url, {
+      headers: { cookie: `crypt-browser=${owner}` },
+      cache: "no-store",
+      redirect: "error",
+      signal: AbortSignal.timeout(50_000),
+    });
+    if (response.ok) return response;
+    const body = await response.json().catch(() => undefined);
+    const detail = typeof body?.error === "string" ? `: ${body.error}` : "";
+    const message = `The production highlight returned HTTP ${response.status}${detail}`;
+    if (!retryable.has(response.status) || attempt === 3) throw new Error(message);
+    console.warn(`${message}. Retrying the highlight request (${attempt}/3).`);
+    await delay(5_000);
+  }
+}
+
 async function verifyAudio() {
   const fixture = process.env.CRYPT_AUDIO_SMOKE_FIXTURE;
   assert.ok(fixture, "CRYPT_AUDIO_SMOKE_FIXTURE is required for the production audio check");
@@ -43,13 +63,7 @@ async function verifyAudio() {
   const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/;
   assert.ok(uuid.test(id) && uuid.test(owner), "Invalid production audio fixture identifiers");
 
-  const url = `${origin}/api/investigations/${id}/highlight`;
-  const response = await fetch(url, {
-    headers: { cookie: `crypt-browser=${owner}` },
-    cache: "no-store",
-    redirect: "error",
-    signal: AbortSignal.timeout(50_000),
-  });
+  const response = await requestHighlight(id, owner);
   assert.equal(response.status, 200, `The production highlight returned HTTP ${response.status}`);
   assert.equal(response.headers.get("content-type"), "audio/mpeg", "Expected an MP3 highlight");
   const metadataHeader = response.headers.get("x-crypt-highlight");
