@@ -461,3 +461,84 @@ test("reviews guest suggestions before showing them in a shared collection", asy
     await guest.close();
   }
 });
+
+test("offers listening searches when a credited release has no verified links", async ({
+  page,
+}) => {
+  const id = "609f63aa-ed64-452e-8aba-1fcd20d503d0";
+  const artist = { id, name: "Sunburned Hand of the Man", kind: "artist" };
+  const release = {
+    id: "71a36bca-5b1d-4418-80cd-875ab24d276d",
+    name: "ROCK ROCK ROCK ROCK",
+    source: "MusicBrainz",
+    kind: "release",
+    url: "https://musicbrainz.org/release/71a36bca-5b1d-4418-80cd-875ab24d276d",
+    credits: [artist.name],
+    tags: [],
+    related: [artist],
+  };
+  await page.route("**/api/discover?*", (route) =>
+    route.fulfill({
+      json: {
+        sources: [{ source: "MusicBrainz", items: [release] }],
+      },
+    })
+  );
+  await page.route("**/api/discover/listen?*", (route) => {
+    const params = new URL(route.request().url()).searchParams;
+    expect(params.get("url")).toBe(release.url);
+    expect(params.get("artist")).toBe(`https://musicbrainz.org/artist/${id}`);
+    return route.fulfill({ json: { links: [], fromArtist: true } });
+  });
+
+  await page.goto("/discover");
+  await page.getByRole("textbox", { name: "Catalog search" }).fill(release.name);
+  await page.getByRole("button", { name: "Search live catalogs" }).click();
+  const finds = page.getByRole("region", { name: "Found while you searched" });
+  await finds.getByRole("button", { name: "Check listening links" }).click();
+  await expect(
+    finds.getByText("No verified listening link was found for this find.")
+  ).toBeVisible();
+  await expect(finds.getByRole("link", { name: "Search Bandcamp" })).toBeVisible();
+  await expect(finds.getByRole("link", { name: "Search YouTube" })).toBeVisible();
+  await expect(finds.getByRole("button", { name: "Close listening options" })).toBeVisible();
+});
+
+test("plays an available Audius track inside discovery", async ({ page }) => {
+  const track = {
+    id: "JajjkjY",
+    name: "ROVA - Body Rock",
+    source: "Audius",
+    kind: "track",
+    url: "https://audius.co/cooprecsmusic/rova-body-rock",
+    credits: ["Coop Records"],
+    tags: [],
+    related: [],
+  };
+  const stream = `https://api.audius.co/v1/tracks/${track.id}/stream?app_name=Crypt`;
+  await page.route("**/api/discover?*", (route) =>
+    route.fulfill({ json: { sources: [{ source: "Audius", items: [track] }] } })
+  );
+  await page.route("**/api/discover/audius?*", (route) =>
+    route.fulfill({ json: { tracks: [{ id: track.id, title: track.name, url: stream }] } })
+  );
+  await page.route(stream, (route) => route.fulfill({ body: wav(180), contentType: "audio/wav" }));
+
+  await page.goto("/discover");
+  await page.getByRole("combobox", { name: "Search type" }).selectOption("track");
+  await page.getByRole("textbox", { name: "Catalog search" }).fill(track.name);
+  await page.getByRole("button", { name: "Search live catalogs" }).click();
+  const result = page.getByRole("article").filter({ hasText: track.name });
+  await expect(result.getByRole("link", { name: "Open source record" })).toHaveCount(0);
+  await result.getByRole("button", { name: "Listen in Crypt" }).click();
+  const player = result.getByLabel(`Play ${track.name}`);
+  await expect(player).toBeVisible();
+  await player.evaluate((element: HTMLAudioElement) => element.play());
+  await expect
+    .poll(() => player.evaluate((element: HTMLAudioElement) => element.currentTime))
+    .toBeGreaterThan(0);
+  await expect(result.getByRole("link", { name: "Open on Audius" })).toHaveAttribute(
+    "href",
+    track.url
+  );
+});

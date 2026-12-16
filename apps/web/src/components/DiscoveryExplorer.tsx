@@ -1,5 +1,6 @@
 "use client";
 
+import { AudiusListening } from "./AudiusListening";
 import type { ArchiveTrack, CatalogLink } from "@crypt/source-adapters";
 import { ArrowUpRight, Search, Radio } from "lucide-react";
 import Link from "next/link";
@@ -557,14 +558,18 @@ export function DiscoveryExplorer({
                         </div>
                       )}
                       <div className="flex flex-wrap items-center gap-2">
-                        <a
-                          href={item.url}
-                          className="inline-action text-sm"
-                          target="_blank"
-                          rel="noreferrer"
-                        >
-                          {itemId ? "Listen on Internet Archive" : "Open source record"}
-                        </a>
+                        {item.source === "Audius" ? (
+                          <AudiusListening item={item} />
+                        ) : (
+                          <a
+                            href={item.url}
+                            className="inline-action text-sm"
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            {itemId ? "Listen on Internet Archive" : "Open source record"}
+                          </a>
+                        )}
                         {item.source === "MusicBrainz" && (
                           <ExcavateButton
                             catalog={{ provider: "musicbrainz", kind: item.kind, id: item.id }}

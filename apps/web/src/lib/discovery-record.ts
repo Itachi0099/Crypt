@@ -35,6 +35,7 @@ export function musicBrainzListeningRecord(sourceUrl: string) {
   const match = musicBrainzPage.exec(sourceUrl);
   if (!match?.[2]) return undefined;
   const [, type, id] = match;
+  if (type === "artist") return { kind: "artist" as const, id };
   if (type === "release") return { kind: "release" as const, id };
   if (type === "recording") return { kind: "track" as const, id };
 }

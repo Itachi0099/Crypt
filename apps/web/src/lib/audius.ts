@@ -73,3 +73,38 @@ export async function searchAudius(
     ];
   });
 }
+
+const playableTrack = z.object({
+  id: z.string().regex(/^[A-Za-z0-9]{1,30}$/),
+  title: z.string().min(1).max(500),
+  is_streamable: z.literal(true),
+  access: z.object({ stream: z.literal(true) }),
+});
+
+export async function audiusTracks(kind: "artist" | "track" | "release", id: string) {
+  const resource =
+    kind === "artist"
+      ? `users/${id}/tracks`
+      : kind === "release"
+        ? `playlists/${id}/tracks`
+        : `tracks/${id}`;
+  const url = new URL(`https://api.audius.co/v1/${resource}`);
+  url.searchParams.set("app_name", "Crypt");
+  if (kind !== "track") url.searchParams.set("limit", "12");
+  const parsed = z
+    .object({ data: z.union([z.array(z.unknown()), z.record(z.unknown())]) })
+    .safeParse(await request(url));
+  if (!parsed.success) throw new CatalogError(502, "Audius returned an unexpected track response.");
+  const entries = Array.isArray(parsed.data.data) ? parsed.data.data : [parsed.data.data];
+  return entries.slice(0, 12).flatMap((entry) => {
+    const track = playableTrack.safeParse(entry);
+    if (!track.success) return [];
+    return [
+      {
+        id: track.data.id,
+        title: track.data.title,
+        url: `https://api.audius.co/v1/tracks/${track.data.id}/stream?app_name=Crypt`,
+      },
+    ];
+  });
+}

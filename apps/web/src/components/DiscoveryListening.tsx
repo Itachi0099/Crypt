@@ -11,19 +11,35 @@ import {
 } from "@/lib/discovery-record";
 import { ArchivePlayerFrame } from "./ArchivePlayerFrame";
 import { BandcampPlayer } from "./BandcampPlayer";
+import { ListeningSearchLinks } from "./ListeningSearchLinks";
 
 export function canListenToDiscovery(find: DiscoveryRecord) {
-  return Boolean(archiveEmbedUrl(find.url) || musicBrainzListeningRecord(find.evidence.url));
+  return Boolean(
+    archiveEmbedUrl(find.url) ||
+    musicBrainzListeningRecord(find.evidence.url) ||
+    musicBrainzListeningRecord(find.url)?.kind === "artist"
+  );
 }
 
-function CatalogListeningLinks({ url }: { url: string }) {
-  const [state, setState] = useState<{ links: ListeningLink[] } | { error: string }>();
+type ListeningResult = { links: ListeningLink[]; fromArtist?: boolean };
+
+function CatalogListeningLinks({
+  url,
+  artist,
+  searchQuery,
+}: {
+  url: string;
+  artist?: string;
+  searchQuery: string;
+}) {
+  const [state, setState] = useState<ListeningResult | { error: string }>();
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
     const params = new URLSearchParams({ url });
-    void apiRequest<{ links: ListeningLink[] }>(
+    if (artist) params.set("artist", artist);
+    void apiRequest<ListeningResult>(
       `/api/discover/listen?${params}`,
       "GET",
       undefined,
@@ -36,7 +52,7 @@ function CatalogListeningLinks({ url }: { url: string }) {
         if (!controller.signal.aborted) setState({ error: describeError(error) });
       });
     return () => controller.abort();
-  }, [url, attempt]);
+  }, [url, artist, attempt]);
 
   if (!state)
     return (
@@ -60,13 +76,17 @@ function CatalogListeningLinks({ url }: { url: string }) {
         >
           Try again
         </button>
+        <ListeningSearchLinks query={searchQuery} />
       </div>
     );
   if (!state.links.length)
     return (
-      <p className="muted text-sm" role="status">
-        MusicBrainz has no listening links for this recording.
-      </p>
+      <div className="space-y-2">
+        <p className="muted text-sm" role="status">
+          No verified listening link was found for this find.
+        </p>
+        <ListeningSearchLinks query={searchQuery} />
+      </div>
     );
 
   const bandcamp = state.links.find(
@@ -75,6 +95,9 @@ function CatalogListeningLinks({ url }: { url: string }) {
   );
   return (
     <div className="space-y-2">
+      {state.fromArtist && (
+        <p className="muted text-sm">Listening links from the artist’s catalog profile.</p>
+      )}
       {bandcamp && <BandcampPlayer url={bandcamp.url} />}
       <div className="highlight-actions">
         {state.links
@@ -98,13 +121,25 @@ function CatalogListeningLinks({ url }: { url: string }) {
 export function DiscoveryListening({ find }: { find: DiscoveryRecord }) {
   const archive = archiveEmbedUrl(find.url);
   if (archive) return <ArchivePlayerFrame url={archive} name={find.name} />;
-  if (!musicBrainzListeningRecord(find.evidence.url)) return null;
+  const evidence = musicBrainzListeningRecord(find.evidence.url);
+  const artist = musicBrainzListeningRecord(find.url)?.kind === "artist" ? find.url : undefined;
+  const url = evidence ? find.evidence.url : artist;
+  if (!url) return null;
   return (
     <div className="space-y-2">
-      <p className="muted text-sm">
-        From the catalog credit for <bdi>{find.evidence.name}</bdi>
-      </p>
-      <CatalogListeningLinks key={find.evidence.url} url={find.evidence.url} />
+      {evidence && (
+        <p className="muted text-sm">
+          From the catalog credit for <bdi>{find.evidence.name}</bdi>
+        </p>
+      )}
+      <CatalogListeningLinks
+        key={url}
+        url={url}
+        artist={evidence && evidence.kind !== "artist" ? artist : undefined}
+        searchQuery={
+          find.name === find.evidence.name ? find.name : `${find.name} ${find.evidence.name}`
+        }
+      />
     </div>
   );
 }
@@ -165,7 +200,7 @@ export function PublicCatalogListening({ url, name }: { url: string; name: strin
             referrerPolicy="no-referrer"
           />
         ) : (
-          <CatalogListeningLinks url={url} />
+          <CatalogListeningLinks url={url} searchQuery={name} />
         ))}
     </div>
   );

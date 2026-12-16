@@ -69,10 +69,10 @@ export function DiscoveryFinds({ finds }: { finds: DiscoveryRecord[] }) {
                     >
                       {player !== key && <Play size={14} aria-hidden="true" />}
                       {player === key
-                        ? "Close player"
+                        ? "Close listening options"
                         : archiveEmbedUrl(url)
                           ? "Listen"
-                          : "Listen to credited release"}
+                          : "Check listening links"}
                     </button>
                   )}
                   <button
