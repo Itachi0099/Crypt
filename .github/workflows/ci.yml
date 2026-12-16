@@ -2,13 +2,14 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, "review/**"]
   pull_request:
     branches: [main]
 
 jobs:
   verify:
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     env:
       DATABASE_URL: "postgresql://crypt_user:crypt_password@localhost:5432/crypt_dev?schema=public"
       REDIS_URL: "redis://localhost:6379"
@@ -31,17 +32,17 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Setup Node.js 22 LTS
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 22.17.1
+          package-manager-cache: false
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
         with:
-          version: 9.15.4
           run_install: false
 
       - name: Get pnpm store directory
@@ -50,7 +51,7 @@ jobs:
           echo "STORE_PATH=$(pnpm store path --silent)" >> $GITHUB_ENV
 
       - name: Setup pnpm cache
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: ${{ env.STORE_PATH }}
           key: ${{ runner.os }}-pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}
@@ -85,17 +86,32 @@ jobs:
           CRYPT_DB_INTEGRATION: "1"
         run: pnpm --filter @crypt/database exec vitest run src/__tests__/constraints.test.ts
 
+      - name: Install Chromium system dependencies
+        timeout-minutes: 4
+        shell: bash
+        run: |
+          for attempt in 1 2 3; do
+            if pnpm --filter @crypt/web exec playwright install-deps chromium; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              sleep "$((attempt * 10))"
+            fi
+          done
+          exit 1
+
       - name: Cache Playwright browsers
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: ~/.cache/ms-playwright
           key: playwright-ubuntu-24.04-${{ runner.arch }}-${{ hashFiles('pnpm-lock.yaml') }}
 
-      - name: Install Chromium
+      - name: Install Chromium browser binaries
+        timeout-minutes: 4
         shell: bash
         run: |
           for attempt in 1 2 3; do
-            if pnpm --filter @crypt/web exec playwright install --with-deps chromium; then
+            if pnpm --filter @crypt/web exec playwright install chromium; then
               exit 0
             fi
             if [ "$attempt" -lt 3 ]; then
@@ -106,11 +122,12 @@ jobs:
 
       - name: Verify the browser workflow
         id: playwright
+        timeout-minutes: 5
         run: pnpm test:e2e
 
       - name: Upload Playwright failure reports
         if: failure() && steps.playwright.outcome == 'failure'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: playwright-report-${{ github.run_attempt }}
           path: |
