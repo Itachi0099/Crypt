@@ -19,7 +19,7 @@ export function Navigation() {
         <Link
           href="/"
           className="studio-brand"
-          aria-label="CRYPT dashboard"
+          aria-label="CRYPT home"
           aria-current={pathname === "/" ? "page" : undefined}
         >
           <Disc3 size={24} strokeWidth={1.55} aria-hidden="true" />
